@@ -1,0 +1,22 @@
+import Question, { isQuestion } from '@/app/model/form_models/Question';
+import BooleanQuestion from './BooleanQuestion';
+
+export default class MultipleChoiceQuestion extends Question {
+    constructor(
+        public id: string,
+        public text: string,
+        public state: Array<BooleanQuestion>,
+        public isGenerated: boolean = true,
+    ) {
+        super(id, text, state, isGenerated)
+    }
+
+    getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {
+        const newStateArr = this.state.map((question) => question == newState ? newState : question)
+        return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
+    }
+}
+
+export function isMultipleChoiceQuestion(obj: any): obj is MultipleChoiceQuestion {
+    return isQuestion(obj) && Array.isArray(obj.state)
+}
