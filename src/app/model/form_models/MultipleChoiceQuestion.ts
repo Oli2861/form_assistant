@@ -12,7 +12,7 @@ export default class MultipleChoiceQuestion extends Question {
     }
 
     getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {
-        const newStateArr = this.state.map((question) => question == newState ? newState : question)
+        const newStateArr = this.state.map((question) => question.equals(newState) ? newState : question)
         return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
     }
 
