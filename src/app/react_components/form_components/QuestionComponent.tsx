@@ -29,7 +29,12 @@ function QuestionHeader({ question, onDismiss, onSettingsRequest }: QuestionComp
             alignItems: "center",
         }}
     >
-        <Typography>{question.text}</Typography>
+        <Typography
+            variant="body1"
+            fontWeight="bold"
+        >
+            {question.text}
+        </Typography>
 
         <Stack
             sx={{

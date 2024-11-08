@@ -10,7 +10,7 @@ import MultipleChoiceQuestionEditorComponent from "./MultipleChoiceQuestionEdito
 import ChooserQuestionEditorComponent from "./ChooserQuestionEditorComponent";
 import FreeTextQuestionEditorComponent from "./FreeTextQuestionEditorComponent";
 import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
-import MultipleChoiceQuestion from "@/app/model/form_models/MultipleChoiceQuestion";
+import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
 import ChooserQuestion from "@/app/model/form_models/ChooserQuestion";
 import FreeTextQuestion from "@/app/model/form_models/FreeTextQuestion";
 import { defaultProps } from "../QuestionProps";
@@ -68,51 +68,65 @@ function EditQuestionHeader({ question, onDismiss }: { question: Question, onDis
 export default function QuestionEditor(props: QuestionEditorProps) {
 
     const [question, setQuestion] = react.useState(props.question)
+    const onQuestionUpdate = (question: Question) => {
+        setQuestion(question)
+        props.onQuestionUpdate(question)
+    }
+    const questionType = resolveQuestionType(question).name
+    const EditorComponent = editorComponentMap.get(questionType)
+
+    const onChildUpdate = (child: Question) => {
+        if (isMultipleChoiceQuestion(question)) {
+            onQuestionUpdate(question.getUpdatedCopy(child))
+        }
+    }
+
     const providedProps: QuestionEditorProps = {
         question: question,
         onComplete: (question: Question) => { setQuestion(question) },
         onDismiss: props.onDismiss,
-        showQuestionTypeChooser: false
+        isTopLevelEdit: false,
+        onQuestionUpdate: onChildUpdate
     }
-
-
-    const questionType = resolveQuestionType(question).name
-    const EditorComponent = editorComponentMap.get(questionType)
 
     return <Stack
         margin="2vw"
     >
-        <EditQuestionHeader question={props.question} onDismiss={props.onDismiss} />
-        {props.showQuestionTypeChooser && <Select
-            value={questionType}
-            onChange={(e) => {
-                const selection = e.target.value
-                const newQuestionType = questionTypeMap.get(selection)
-                const newQuestion = newQuestionType.fromQuestion(question)
-                setQuestion(newQuestion)
-            }}
-        >
-            {editorComponentMap.keys().toArray().map((curr: string, index: number) => <MenuItem key={index} value={curr}>{curr}</MenuItem>)}
-        </Select>
+        {props.isTopLevelEdit && <Stack>
+            <EditQuestionHeader question={props.question} onDismiss={props.onDismiss} />
+            <Select
+                value={questionType}
+                onChange={(e) => {
+                    const selection = e.target.value
+                    const newQuestionType = questionTypeMap.get(selection)
+                    const newQuestion = newQuestionType.fromQuestion(question)
+                    onQuestionUpdate(newQuestion)
+                }}
+            >
+                {editorComponentMap.keys().toArray().map((curr: string, index: number) => <MenuItem key={index} value={curr}>{curr}</MenuItem>)}
+            </Select>
+        </Stack>
         }
 
         <QuestionTextEditor
             text={question.text}
-            onChange={(text: string) => setQuestion(question.getUpdatedCopyTextChange(text))}
+            onChange={(text: string) =>
+                onQuestionUpdate(question.getUpdatedCopyTextChange(text))
+            }
         />
         <EditorComponent {...providedProps} />
 
-        <Typography>Preview:</Typography>
-
-        <QuestionComponent question={question} {...defaultProps} />
-
-        <Button
-            onClick={() => props.onComplete(question)}
-            startIcon={<CheckIcon />}
-            variant="contained"
-        >
-            <Typography variant="button">Update question</Typography>
-        </Button>
+        {props.isTopLevelEdit && <Stack>
+            <Typography>Preview:</Typography>
+            <QuestionComponent question={question} {...defaultProps} />
+            <Button
+                onClick={() => props.onComplete(question)}
+                startIcon={<CheckIcon />}
+                variant="contained"
+            >
+                <Typography variant="button">Update question</Typography>
+            </Button>
+        </Stack>}
 
     </Stack>
 }
