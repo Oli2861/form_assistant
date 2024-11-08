@@ -27,7 +27,7 @@ export default function Home() {
 
     const onStateChange = (updatedCopy: Question) => {
         setQuestions((currentState: Array<Question>) => {
-            return currentState.map((question => question.equals(updatedCopy) ? updatedCopy : question))
+            return currentState.map((question => question.id === updatedCopy.id ? updatedCopy : question))
         })
     }
 

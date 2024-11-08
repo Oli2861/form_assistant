@@ -18,13 +18,14 @@ export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
                     <Grid2 size={4} key={index + choice.text}>
                         <BooleanQuestionComponent
                             question={choice}
-                            handleStateChange={(question: Question) => {
-                                const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(question)
+                            handleStateChange={(childQuestion: Question) => {
+                                const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(childQuestion)
                                 handleStateChange(questionUpdated)
                             }
                             }
                             isTopLevelQuestion={false}
-                            onDismiss={() => {} }
+                            onDismiss={() => { }}
+                            onSettingsRequest={() => { }}
                         />
                     </Grid2>
                 )
