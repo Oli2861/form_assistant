@@ -2,20 +2,25 @@ import react from 'react';
 import { IconButton, Paper, Stack, Typography } from "@mui/material";
 import { QuestionProps } from './QuestionProps';
 import CloseIcon from "@mui/icons-material/Close";
-import { isBooleanQuestion } from '@/app/model/form_models/BooleanQuestion';
-import BooleanComponent from './BooleanComponent';
-import { isMultipleChoiceQuestion } from '@/app/model/form_models/MultipleChoiceQuestion';
-import MultipleChoiceComponent from './MultipleChoiceComponent';
+import Settings from "@mui/icons-material/Settings";
+import BooleanQuestionComponent from './BooleanComponent';
+import MultipleChoiceQuestionComponent from './MultipleChoiceComponent';
 import ChooserQuestionComponent from './ChooserQuestionComponent';
-import { isChooserQuestion } from '@/app/model/form_models/ChooserQuestion';
-import { isFreeTextQuestion } from '@/app/model/form_models/FreeTextQuestion';
-import FreeTextComponent from './FreeTextComponent';
+import FreeTextQuestionComponent from './FreeTextComponent';
+import { resolveQuestionType } from '@/app/model/form_models/utility';
+
+const componentMap = new Map<string, any>([
+    ["BooleanQuestion", BooleanQuestionComponent],
+    ["MultipleChoiceQuestion", MultipleChoiceQuestionComponent],
+    ["ChooserQuestion", ChooserQuestionComponent],
+    ["FreeTextQuestion", FreeTextQuestionComponent],
+])
 
 interface QuestionComponentProps extends QuestionProps {
     children: react.ReactNode
 }
 
-function QuestionHeader({ question, onDismiss }: QuestionComponentProps) {
+function QuestionHeader({ question, onDismiss, onSettingsRequest }: QuestionComponentProps) {
     return <Stack
         sx={{
             display: "flex",
@@ -25,12 +30,28 @@ function QuestionHeader({ question, onDismiss }: QuestionComponentProps) {
         }}
     >
         <Typography>{question.text}</Typography>
-        <IconButton
-            onClick={() => onDismiss(question)}
-            sx={{ color: "secondary.main" }}
+
+        <Stack
+            sx={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+            }}
         >
-            <CloseIcon />
-        </IconButton>
+            <IconButton
+                onClick={() => onSettingsRequest(question)}
+                sx={{ color: "secondary.main" }}
+            >
+                <Settings />
+            </IconButton>
+            <IconButton
+                onClick={() => onDismiss(question)}
+                sx={{ color: "secondary.main" }}
+            >
+                <CloseIcon />
+            </IconButton>
+        </Stack >
+
     </Stack >
 }
 
@@ -53,17 +74,11 @@ function QuestionWrapper(props: QuestionComponentProps) {
 
 export default function QuestionComponent(props: QuestionProps) {
     const { question } = props
-    var content = null
-    if (isBooleanQuestion(question))
-        content = <BooleanComponent {...props} />
-    else if (isMultipleChoiceQuestion(question))
-        content = <MultipleChoiceComponent {...props} />
-    else if (isChooserQuestion(question))
-        content = <ChooserQuestionComponent {...props} />
-    else if (isFreeTextQuestion(question))
-        content = <FreeTextComponent  {...props} />
-    else
-        throw TypeError("Unconsidered question type.")
 
-    return <QuestionWrapper {...props}> {content} </QuestionWrapper>
+    const questionType = resolveQuestionType(question).name
+    const Component = componentMap.get(questionType)
+
+    return <QuestionWrapper {...props}>
+        <Component {...props} />
+    </QuestionWrapper>
 }

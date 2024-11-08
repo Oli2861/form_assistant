@@ -5,7 +5,7 @@ export default class MultipleChoiceQuestion extends Question {
     constructor(
         public id: string,
         public text: string,
-        public state: Array<BooleanQuestion>,
+        public state: Array<BooleanQuestion> = [],
         public isGenerated: boolean = true,
     ) {
         super(id, text, state, isGenerated)
@@ -15,6 +15,15 @@ export default class MultipleChoiceQuestion extends Question {
         const newStateArr = this.state.map((question) => question == newState ? newState : question)
         return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
     }
+
+    getUpdatedCopyTextChange(text: string): Question {
+        return new MultipleChoiceQuestion(this.id, text, this.state, this.isGenerated)
+    }
+
+    static fromQuestion(other: Question): Question {
+        return new MultipleChoiceQuestion(other.id, other.text, [], other.isGenerated)
+    }
+
 }
 
 export function isMultipleChoiceQuestion(obj: any): obj is MultipleChoiceQuestion {
