@@ -48,7 +48,8 @@ export default function Home() {
                 question={editQuestion}
                 onComplete={onEditComplete}
                 onDismiss={onEditDismiss}
-                showQuestionTypeChooser={true}
+                isTopLevelEdit={true}
+                onQuestionUpdate={(_: Question) => {}}
             />
         }
         {editQuestion === null &&
