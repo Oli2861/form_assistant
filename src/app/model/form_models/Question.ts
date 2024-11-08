@@ -7,6 +7,7 @@ export default abstract class Question {
     ) { }
 
     abstract getUpdatedCopy(...args: any[]): Question;
+    abstract getUpdatedCopyTextChange(text: string): Question;
 
     equals(other: Question) {
         return this.id === other.id && this.text === other.text && this.isGenerated === other.isGenerated

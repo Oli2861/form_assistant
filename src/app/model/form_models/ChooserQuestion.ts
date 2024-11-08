@@ -14,6 +14,14 @@ export default class ChooserQuestion extends Question {
     getUpdatedCopy(newState: string): ChooserQuestion {
         return new ChooserQuestion(this.id, this.text, newState, this.options, this.isGenerated)
     }
+
+    getUpdatedCopyTextChange(text: string): Question {
+        return new ChooserQuestion(this.id, text, this.state, this.options, this.isGenerated)
+    }
+
+    static fromQuestion(other: Question): Question {
+        return new ChooserQuestion(other.id, other.text, "", [], other.isGenerated)
+    }
 }
 
 export function isChooserQuestion(obj: any): obj is ChooserQuestion {
