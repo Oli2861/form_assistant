@@ -3,7 +3,7 @@ import { Button, IconButton, MenuItem, Select, Stack, TextField, Typography } fr
 import QuestionEditorProps from "./QuestionEditorProps";
 import CloseIcon from "@mui/icons-material/Close";
 import CheckIcon from "@mui/icons-material/Check";
-import Question, { isQuestion } from "@/app/model/form_models/Question";
+import Question from "@/app/model/form_models/Question";
 import { resolveQuestionType } from "@/app/model/form_models/utility";
 import BooleanQuestionEditorComponent from "./BooleanQuestionEditorComponent";
 import MultipleChoiceQuestionEditorComponent from "./MultipleChoiceQuestionEditorComponent";
@@ -93,6 +93,7 @@ export default function QuestionEditor(props: QuestionEditorProps) {
 
     const onChildAdd = () => {
         if (isMultipleChoiceQuestion(question)) {
+            onQuestionUpdate(question.getUpdatedCopyChildAdd())
         } else if (isChooserQuestion(question)) {
             onQuestionUpdate(question.getUpdatedCopyChildAdd())
         }
