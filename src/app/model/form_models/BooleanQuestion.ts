@@ -5,7 +5,7 @@ export default class BooleanQuestion extends Question {
         public id: string, 
         public text: string,
         public state: boolean = false,
-        public isGenerated: boolean = true
+        public isGenerated: boolean = false
     ) {
         super(id, text, state, isGenerated)
     }

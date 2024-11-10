@@ -6,14 +6,23 @@ export default class MultipleChoiceQuestion extends Question {
         public id: string,
         public text: string,
         public state: Array<BooleanQuestion> = [],
-        public isGenerated: boolean = true,
+        public isGenerated: boolean = false,
     ) {
         super(id, text, state, isGenerated)
     }
 
     getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {
-        const newStateArr = this.state.map((question) => question.id  === newState.id ? newState : question)
+        const newStateArr = this.state.map((question) => question.id === newState.id ? newState : question)
         return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
+    }
+
+    getUpdatedCopyChildRemoval(toRemove: BooleanQuestion): MultipleChoiceQuestion {
+        const newStateArr = this.state.filter((question) => question.id !== toRemove.id)
+        return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
+    }
+    getUpdatedCopyChildAdd(): MultipleChoiceQuestion {
+        const newChild = new BooleanQuestion(this.id + Math.random(), "")
+        return new MultipleChoiceQuestion(this.id, this.text, [...this.state, newChild], this.isGenerated)
     }
 
     getUpdatedCopyTextChange(text: string): Question {

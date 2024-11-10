@@ -5,7 +5,7 @@ export default class FreeTextQuestion extends Question {
         public id: string,
         public text: string,
         public state: string,
-        public isGenerated: boolean = true
+        public isGenerated: boolean = false
     ) {
         super(id, text, state, isGenerated)
     }

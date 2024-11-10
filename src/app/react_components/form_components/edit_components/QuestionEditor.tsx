@@ -3,7 +3,7 @@ import { Button, IconButton, MenuItem, Select, Stack, TextField, Typography } fr
 import QuestionEditorProps from "./QuestionEditorProps";
 import CloseIcon from "@mui/icons-material/Close";
 import CheckIcon from "@mui/icons-material/Check";
-import Question from "@/app/model/form_models/Question";
+import Question, { isQuestion } from "@/app/model/form_models/Question";
 import { resolveQuestionType } from "@/app/model/form_models/utility";
 import BooleanQuestionEditorComponent from "./BooleanQuestionEditorComponent";
 import MultipleChoiceQuestionEditorComponent from "./MultipleChoiceQuestionEditorComponent";
@@ -11,7 +11,7 @@ import ChooserQuestionEditorComponent from "./ChooserQuestionEditorComponent";
 import FreeTextQuestionEditorComponent from "./FreeTextQuestionEditorComponent";
 import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
 import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
-import ChooserQuestion from "@/app/model/form_models/ChooserQuestion";
+import ChooserQuestion, { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
 import FreeTextQuestion from "@/app/model/form_models/FreeTextQuestion";
 import { defaultProps } from "../QuestionProps";
 import QuestionComponent from "../QuestionComponent";
@@ -75,9 +75,26 @@ export default function QuestionEditor(props: QuestionEditorProps) {
     const questionType = resolveQuestionType(question).name
     const EditorComponent = editorComponentMap.get(questionType)
 
-    const onChildUpdate = (child: Question) => {
+    const onChildUpdate = (child: Question | string, index?: Number) => {
         if (isMultipleChoiceQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopy(child))
+            onQuestionUpdate(question.getUpdatedCopy(child as Question))
+        } else if (isChooserQuestion(question)) {
+            onQuestionUpdate(question.getUpdatedCopyChildChange(child as string, index as number))
+        }
+    }
+
+    const onChildRemoval = (child: Question | string, index?: Number) => {
+        if (isMultipleChoiceQuestion(question)) {
+            onQuestionUpdate(question.getUpdatedCopyChildRemoval(child as Question))
+        } else if (isChooserQuestion(question)) {
+            onQuestionUpdate(question.getUpdatedCopyChildRemoval(index as number))
+        }
+    }
+
+    const onChildAdd = () => {
+        if (isMultipleChoiceQuestion(question)) {
+        } else if (isChooserQuestion(question)) {
+            onQuestionUpdate(question.getUpdatedCopyChildAdd())
         }
     }
 
@@ -86,7 +103,10 @@ export default function QuestionEditor(props: QuestionEditorProps) {
         onComplete: (question: Question) => { setQuestion(question) },
         onDismiss: props.onDismiss,
         isTopLevelEdit: false,
-        onQuestionUpdate: onChildUpdate
+        onQuestionUpdate: onChildUpdate,
+        onChildRemoval: onChildRemoval,
+        onChildAdd: onChildAdd
+
     }
 
     return <Stack
