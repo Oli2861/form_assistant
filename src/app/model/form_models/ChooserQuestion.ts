@@ -6,7 +6,7 @@ export default class ChooserQuestion extends Question {
         public text: string,
         public state: string,
         public options: Array<string>,
-        public isGenerated: boolean = true
+        public isGenerated: boolean = false
     ) {
         super(id, text, state, isGenerated)
     }
@@ -18,6 +18,21 @@ export default class ChooserQuestion extends Question {
     getUpdatedCopyTextChange(text: string): Question {
         return new ChooserQuestion(this.id, text, this.state, this.options, this.isGenerated)
     }
+
+    getUpdatedCopyChildChange(option: string, index: number): ChooserQuestion {
+        const newOptions = this.options.map((item: string, idx: number) => idx === index ? option : item)
+        return new ChooserQuestion(this.id, this.text, this.state, newOptions, this.isGenerated)
+    }
+
+    getUpdatedCopyChildRemoval(index: number): ChooserQuestion {
+        const newOptions = this.options.filter((_, idx) => idx !== index)
+        return new ChooserQuestion(this.id, this.text, this.state, newOptions, this.isGenerated)
+    }
+
+    getUpdatedCopyChildAdd(): ChooserQuestion {
+        return new ChooserQuestion(this.id, this.text, this.state, [...this.options, ""], this.isGenerated)
+    }
+
 
     static fromQuestion(other: Question): Question {
         return new ChooserQuestion(other.id, other.text, "", [], other.isGenerated)
