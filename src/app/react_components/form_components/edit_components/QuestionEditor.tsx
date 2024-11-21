@@ -29,7 +29,7 @@ const questionTypeMap = new Map<string, any>([
     ["FreeTextQuestion", FreeTextQuestion],
 ])
 
-function QuestionTextEditor({ text, onChange }: { text: string, onChange: (text: string) => void }) {
+function QuestionTextEditor({ text, onChange, onBlur }: { text: string, onChange: (text: string) => void, onBlur: () => void }) {
     return <Stack>
         <TextField
             fullWidth
@@ -37,6 +37,7 @@ function QuestionTextEditor({ text, onChange }: { text: string, onChange: (text:
             name={"Question"}
             margin="normal"
             value={text}
+            onBlur={() => onBlur()}
             onChange={(e) => {
                 onChange(e.target.value)
             }}
@@ -68,34 +69,41 @@ function EditQuestionHeader({ question, onDismiss }: { question: Question, onDis
 export default function QuestionEditor(props: QuestionEditorProps) {
 
     const [question, setQuestion] = react.useState(props.question)
+
+    // Only update the current question
     const onQuestionUpdate = (question: Question) => {
         setQuestion(question)
+    }
+    // Also propagates the changes to potential parent questions
+    const onQuestionUpdateCommit = (question: Question) => {
+        onQuestionUpdate(question)
         props.onQuestionUpdate(question)
     }
+
     const questionType = resolveQuestionType(question).name
     const EditorComponent = editorComponentMap.get(questionType)
 
     const onChildUpdate = (child: Question | string, index?: Number) => {
         if (isMultipleChoiceQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopy(child as Question))
+            onQuestionUpdateCommit(question.getUpdatedCopy(child as Question))
         } else if (isChooserQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopyChildChange(child as string, index as number))
+            onQuestionUpdateCommit(question.getUpdatedCopyChildChange(child as string, index as number))
         }
     }
 
     const onChildRemoval = (child: Question | string, index?: Number) => {
         if (isMultipleChoiceQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopyChildRemoval(child as Question))
+            onQuestionUpdateCommit(question.getUpdatedCopyChildRemoval(child as Question))
         } else if (isChooserQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopyChildRemoval(index as number))
+            onQuestionUpdateCommit(question.getUpdatedCopyChildRemoval(index as number))
         }
     }
 
     const onChildAdd = () => {
         if (isMultipleChoiceQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopyChildAdd())
+            onQuestionUpdateCommit(question.getUpdatedCopyChildAdd())
         } else if (isChooserQuestion(question)) {
-            onQuestionUpdate(question.getUpdatedCopyChildAdd())
+            onQuestionUpdateCommit(question.getUpdatedCopyChildAdd())
         }
     }
 
@@ -131,6 +139,7 @@ export default function QuestionEditor(props: QuestionEditorProps) {
 
         <QuestionTextEditor
             text={question.text}
+            onBlur={() => onQuestionUpdateCommit(question)}
             onChange={(text: string) =>
                 onQuestionUpdate(question.getUpdatedCopyTextChange(text))
             }
