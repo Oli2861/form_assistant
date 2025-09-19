@@ -1,4 +1,5 @@
 "use client"
+import React from "react";
 import Question from "./model/form_models/Question";
 import { Stack } from "@mui/material";
 import QuestionComponent from "./react_components/form_components/QuestionComponent";
@@ -9,6 +10,9 @@ export default function Home() {
 
 
     const questionStore = useQuestionStore()
+    React.useEffect(() => {
+        questionStore.loadForm()
+    }, [])
 
     return <Stack>
         {

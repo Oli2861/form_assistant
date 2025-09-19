@@ -1,9 +1,11 @@
 export default abstract class Question {
+
     constructor(
         public id: string,
         public text: string,
         public state: any,
-        public isGenerated: boolean
+        public isGenerated: boolean,
+        public serializationInfo: string
     ) { }
 
     abstract getUpdatedCopy(...args: any[]): Question;
@@ -12,6 +14,7 @@ export default abstract class Question {
     equals(other: Question) {
         return this.id === other.id && this.text === other.text && this.isGenerated === other.isGenerated
     }
+
 }
 
 export function isQuestion(obj: any): obj is Question {

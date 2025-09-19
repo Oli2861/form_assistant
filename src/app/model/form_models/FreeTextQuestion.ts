@@ -1,20 +1,35 @@
 import Question, { isQuestion } from '@/app/model/form_models/Question';
+import { z } from "zod";
 
 export default class FreeTextQuestion extends Question {
+    public static schema = z.object({
+        id: z.string(),
+        text: z.string(),
+        state: z.string(),
+        isGenerated: z.boolean().default(false),
+        serializationInfo: z.string().default("FreeTextQuestion")
+    })
+
     constructor(
         public id: string,
         public text: string,
         public state: string,
-        public isGenerated: boolean = false
+        public isGenerated: boolean = false,
+        public serializationInfo: string = "FreeTextQuestion"
     ) {
-        super(id, text, state, isGenerated)
+        super(id, text, state, isGenerated, serializationInfo)
     }
 
-    getUpdatedCopy(newState: string): FreeTextQuestion{
+    public static validate(obj: any): FreeTextQuestion {
+        const parsed = FreeTextQuestion.schema.parse(obj)
+        return new FreeTextQuestion(parsed.id, parsed.text, parsed.state, parsed.isGenerated, parsed.serializationInfo)
+    }
+
+    getUpdatedCopy(newState: string): FreeTextQuestion {
         return new FreeTextQuestion(this.id, this.text, newState, this.isGenerated)
     }
 
-    getUpdatedCopyTextChange(newState: string): FreeTextQuestion{
+    getUpdatedCopyTextChange(newState: string): FreeTextQuestion {
         return new FreeTextQuestion(this.id, newState, this.state, this.isGenerated)
     }
 

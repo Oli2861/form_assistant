@@ -1,14 +1,36 @@
 import Question, { isQuestion } from '@/app/model/form_models/Question';
 import BooleanQuestion from './BooleanQuestion';
 
+import { z } from "zod";
+
 export default class MultipleChoiceQuestion extends Question {
+    public static schema = z.object({
+        id: z.string(),
+        text: z.string(),
+        state: z.array(BooleanQuestion.schema),
+        isGenerated: z.boolean().default(false),
+        serializationInfo: z.string().default("MultipleChoiceQuestion")
+    })
+
     constructor(
         public id: string,
         public text: string,
         public state: Array<BooleanQuestion> = [],
         public isGenerated: boolean = false,
+        public serializationInfo: string = "MultipleChoiceQuestion"
     ) {
-        super(id, text, state, isGenerated)
+        super(id, text, state, isGenerated, serializationInfo)
+    }
+
+    public static validate(obj: any): MultipleChoiceQuestion {
+        const parsed = MultipleChoiceQuestion.schema.parse(obj)
+        return new MultipleChoiceQuestion(
+            parsed.id,
+            parsed.text,
+            parsed.state.map((c) => BooleanQuestion.validate(c)),
+            parsed.isGenerated,
+            parsed.serializationInfo
+        )
     }
 
     getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {

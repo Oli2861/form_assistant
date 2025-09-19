@@ -1,14 +1,29 @@
 import Question, { isQuestion } from "./Question";
+import * as z from "zod";
 
 export default class ChooserQuestion extends Question {
+    public static schema = z.object({
+        id: z.string(),
+        text: z.string(),
+        state: z.string(),
+        options: z.array(z.string()),
+        isGenerated: z.boolean().default(false),
+        serializationInfo: z.string().default("ChooserQuestion")
+    })
     constructor(
         public id: string,
         public text: string,
         public state: string,
         public options: Array<string>,
-        public isGenerated: boolean = false
+        public isGenerated: boolean = false,
+        public serializationInfo: string="ChooserQuestion"
     ) {
-        super(id, text, state, isGenerated)
+        super(id, text, state, isGenerated, serializationInfo)
+    }
+
+    static validate(obj: any): ChooserQuestion {
+        const parsed = ChooserQuestion.schema.parse(obj)
+        return new ChooserQuestion(parsed.id, parsed.text, parsed.state, parsed.options, parsed.isGenerated, parsed.serializationInfo)
     }
 
     getUpdatedCopy(newState: string): ChooserQuestion {
