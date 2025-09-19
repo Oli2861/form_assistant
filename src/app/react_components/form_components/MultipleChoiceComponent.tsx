@@ -1,14 +1,27 @@
 import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
 import { Grid2 } from "@mui/material";
 import BooleanQuestionComponent from "./BooleanComponent";
-import { QuestionProps } from "./QuestionProps";
+import { QuestionChildProps, QuestionProps } from "./QuestionProps";
 import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
 import Question from "@/app/model/form_models/Question";
+import { useQuestionsStore } from "@/app/store";
 
 export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
-    const { question, handleStateChange } = props
+    const { question, questionChildProps } = props
+    const questionStore = useQuestionsStore()
     if (!isMultipleChoiceQuestion(question)) {
         throw TypeError()
+    }
+
+    const propsForChilds: QuestionChildProps = {
+        handleStateChange: (childQuestion: Question) => {
+            const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(childQuestion)
+            if (questionChildProps === null)
+                questionStore.update(questionUpdated)
+            else
+                questionChildProps.handleStateChange(questionUpdated)
+        },
+        onDismiss: () => { }
     }
 
     return <Grid2 container spacing={2}>
@@ -18,14 +31,8 @@ export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
                     <Grid2 size={4} key={index + choice.text}>
                         <BooleanQuestionComponent
                             question={choice}
-                            handleStateChange={(childQuestion: Question) => {
-                                const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(childQuestion)
-                                handleStateChange(questionUpdated)
-                            }
-                            }
                             isTopLevelQuestion={false}
-                            onDismiss={() => { }}
-                            onSettingsRequest={() => { }}
+                            questionChildProps={propsForChilds}
                         />
                     </Grid2>
                 )

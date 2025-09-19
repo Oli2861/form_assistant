@@ -1,9 +1,11 @@
 import { Checkbox, Stack, Typography } from '@mui/material';
 import { QuestionProps } from './QuestionProps';
 import { isBooleanQuestion } from '@/app/model/form_models/BooleanQuestion';
+import { useQuestionsStore } from '@/app/store';
 
 export default function BooleanQuestionComponent(props: QuestionProps) {
-    const { question, handleStateChange } = props
+    const { question, questionChildProps } = props
+    const questionStore = useQuestionsStore()
     if (!isBooleanQuestion(question)) {
         throw TypeError()
     }
@@ -15,7 +17,14 @@ export default function BooleanQuestionComponent(props: QuestionProps) {
         }}>
         <Checkbox
             checked={question.state}
-            onChange={() => handleStateChange(question.getUpdatedCopy(!question.state))}
+            onChange={() => {
+                const newState = question.getUpdatedCopy(!question.state)
+                if (questionChildProps == null)
+                    questionStore.update(newState)
+                else
+                    questionChildProps.handleStateChange(newState)
+            }
+            }
         />
         <Typography>
             {question.text}

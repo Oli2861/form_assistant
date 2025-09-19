@@ -13,7 +13,6 @@ import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
 import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
 import ChooserQuestion, { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
 import FreeTextQuestion from "@/app/model/form_models/FreeTextQuestion";
-import { defaultProps } from "../QuestionProps";
 import QuestionComponent from "../QuestionComponent";
 
 const editorComponentMap = new Map<string, any>([
@@ -148,7 +147,16 @@ export default function QuestionEditor(props: QuestionEditorProps) {
 
         {props.isTopLevelEdit && <Stack>
             <Typography>Preview:</Typography>
-            <QuestionComponent question={question} {...defaultProps} />
+            <QuestionComponent
+                isTopLevelQuestion={true}
+                question={question}
+                questionChildProps={
+                    {
+                        onDismiss: () => {},
+                        handleStateChange: () => {}
+                    }
+                }
+            />
             <Button
                 onClick={() => props.onComplete(question)}
                 startIcon={<CheckIcon />}

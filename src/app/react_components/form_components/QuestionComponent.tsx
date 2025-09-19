@@ -8,6 +8,7 @@ import MultipleChoiceQuestionComponent from './MultipleChoiceComponent';
 import ChooserQuestionComponent from './ChooserQuestionComponent';
 import FreeTextQuestionComponent from './FreeTextComponent';
 import { resolveQuestionType } from '@/app/model/form_models/utility';
+import { useEditQuestionStore, useQuestionsStore } from '@/app/store';
 
 const componentMap = new Map<string, any>([
     ["BooleanQuestion", BooleanQuestionComponent],
@@ -20,7 +21,11 @@ interface QuestionComponentProps extends QuestionProps {
     children: react.ReactNode
 }
 
-function QuestionHeader({ question, onDismiss, onSettingsRequest }: QuestionComponentProps) {
+function QuestionHeader(
+    { question, questionChildProps }: QuestionComponentProps
+) {
+    const questionStore = useQuestionsStore()
+    const editQuestionStore = useEditQuestionStore()
     return <Stack
         sx={{
             display: "flex",
@@ -44,13 +49,23 @@ function QuestionHeader({ question, onDismiss, onSettingsRequest }: QuestionComp
             }}
         >
             <IconButton
-                onClick={() => onSettingsRequest(question)}
+                onClick={() => {
+                    if(questionChildProps === null)
+                        editQuestionStore.updateEditQuestion(question)
+                    else
+                        questionChildProps.handleStateChange(question)
+                }}
                 sx={{ color: "secondary.main" }}
             >
                 <Settings />
             </IconButton>
             <IconButton
-                onClick={() => onDismiss(question)}
+                onClick={() => {
+                    if(questionChildProps === null)
+                        questionStore.remove(question)
+                    else
+                        questionChildProps.onDismiss(question)
+                }}
                 sx={{ color: "secondary.main" }}
             >
                 <CloseIcon />

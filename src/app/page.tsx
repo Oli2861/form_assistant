@@ -1,42 +1,41 @@
 "use client"
-import react from "react"
 import Question from "./model/form_models/Question";
 import { Stack } from "@mui/material";
 import QuestionComponent from "./react_components/form_components/QuestionComponent";
 import QuestionEditor from "./react_components/form_components/edit_components/QuestionEditor";
-import SectionViewModel from "./view_model/SectionViewModel";
+import { useEditQuestionStore, useQuestionsStore } from "./store";
 
 export default function Home() {
-    const viewModel = new SectionViewModel()
 
 
-    const [editQuestion, setEditQuestion]: [Question | null, any] = react.useState(null)
+    const questionStore = useQuestionsStore()
+    const editQuestionStore = useEditQuestionStore()
 
     const onEditComplete = (updatedCopy: Question) => {
-        viewModel.updateQuestion(updatedCopy)
-        setEditQuestion(null)
+        questionStore.update(updatedCopy)
+        editQuestionStore.updateEditQuestion(null)
     }
-    const onEditDismiss = () => { setEditQuestion(null) }
+    const onEditDismiss = () => { editQuestionStore.updateEditQuestion(null) }
 
 
     return <Stack>
         {
-            editQuestion !== null && <QuestionEditor
-                question={editQuestion}
+            editQuestionStore.editQuestion !== null && <QuestionEditor
+                question={editQuestionStore.editQuestion}
                 onComplete={onEditComplete}
                 onDismiss={onEditDismiss}
                 isTopLevelEdit={true}
-                onQuestionUpdate={(_: Question) => { }}
+                onQuestionUpdate={(_: Question | string) => { }}
+                onChildAdd={() => { }}
+                onChildRemoval={() => { }}
             />
         }
-        {editQuestion === null &&
-            viewModel.questions.map((question, index) => <QuestionComponent
+        {editQuestionStore.editQuestion === null &&
+            questionStore.questions.map((question, index) => <QuestionComponent
                 key={`questionList_${index}`}
                 question={question}
-                handleStateChange={(q: Question) => viewModel.updateQuestion(q)}
                 isTopLevelQuestion={true}
-                onDismiss={(q: Question) => viewModel.removeQuestion(q)}
-                onSettingsRequest={setEditQuestion}
+                questionChildProps={null}
             />)
         }
     </Stack>

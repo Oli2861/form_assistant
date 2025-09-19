@@ -1,9 +1,11 @@
 import { Grid2, Select, MenuItem } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
 import { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
+import { useQuestionsStore } from "@/app/store";
 
 export default function ChooserQuestionComponent(props: QuestionProps) {
-    const { question, handleStateChange } = props
+    const { question, questionChildProps } = props
+    const questionStore = useQuestionsStore()
     if (!isChooserQuestion(question)) {
         throw TypeError()
     }
@@ -15,7 +17,10 @@ export default function ChooserQuestionComponent(props: QuestionProps) {
                 onChange={(e) => {
                     const newState = e.target.value as string
                     const newQuestion = question.getUpdatedCopy(newState)
-                    handleStateChange(newQuestion)
+                    if (questionChildProps === null)
+                        questionStore.update(newQuestion)
+                    else
+                        questionChildProps.handleStateChange(newQuestion)
                 }}
             >
                 {
