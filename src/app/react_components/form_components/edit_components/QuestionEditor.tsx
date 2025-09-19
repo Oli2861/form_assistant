@@ -14,6 +14,7 @@ import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/fo
 import ChooserQuestion, { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
 import FreeTextQuestion from "@/app/model/form_models/FreeTextQuestion";
 import QuestionComponent from "../QuestionComponent";
+import { useQuestionStore } from "@/app/store";
 
 const editorComponentMap = new Map<string, any>([
     ["BooleanQuestion", BooleanQuestionEditorComponent],
@@ -44,7 +45,8 @@ function QuestionTextEditor({ text, onChange, onBlur }: { text: string, onChange
     </Stack>
 }
 
-function EditQuestionHeader({ question, onDismiss }: { question: Question, onDismiss: () => void }) {
+function EditQuestionHeader({ question }: { question: Question }) {
+    const questionState = useQuestionStore()
     return <Stack
         sx={{
             display: "flex",
@@ -56,7 +58,7 @@ function EditQuestionHeader({ question, onDismiss }: { question: Question, onDis
         <Typography>Editing "{question.text}" with id "{question.id}"</Typography>
 
         <IconButton
-            onClick={() => onDismiss()}
+            onClick={() => questionState.updateEditQuestion(null)}
             sx={{ color: "secondary.main" }}
         >
             <CloseIcon />
@@ -68,6 +70,7 @@ function EditQuestionHeader({ question, onDismiss }: { question: Question, onDis
 export default function QuestionEditor(props: QuestionEditorProps) {
 
     const [question, setQuestion] = react.useState(props.question)
+    const questionState = useQuestionStore()
 
     // Only update the current question
     const onQuestionUpdate = (question: Question) => {
@@ -108,8 +111,6 @@ export default function QuestionEditor(props: QuestionEditorProps) {
 
     const providedProps: QuestionEditorProps = {
         question: question,
-        onComplete: (question: Question) => { setQuestion(question) },
-        onDismiss: props.onDismiss,
         isTopLevelEdit: false,
         onQuestionUpdate: onChildUpdate,
         onChildRemoval: onChildRemoval,
@@ -121,7 +122,9 @@ export default function QuestionEditor(props: QuestionEditorProps) {
         margin="2vw"
     >
         {props.isTopLevelEdit && <Stack>
-            <EditQuestionHeader question={props.question} onDismiss={props.onDismiss} />
+            <EditQuestionHeader
+                question={props.question}
+            />
             <Select
                 value={questionType}
                 onChange={(e) => {
@@ -152,13 +155,13 @@ export default function QuestionEditor(props: QuestionEditorProps) {
                 question={question}
                 questionChildProps={
                     {
-                        onDismiss: () => {},
-                        handleStateChange: () => {}
+                        onDismiss: () => { },
+                        handleStateChange: () => { }
                     }
                 }
             />
             <Button
-                onClick={() => props.onComplete(question)}
+                onClick={() => questionState.saveAndDismiss(question)}
                 startIcon={<CheckIcon />}
                 variant="contained"
             >
@@ -168,3 +171,4 @@ export default function QuestionEditor(props: QuestionEditorProps) {
 
     </Stack>
 }
+

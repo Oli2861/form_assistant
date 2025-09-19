@@ -1,11 +1,11 @@
 import { Grid2, Select, MenuItem } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
 import { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
-import { useQuestionsStore } from "@/app/store";
+import { useQuestionStore } from "@/app/store";
 
 export default function ChooserQuestionComponent(props: QuestionProps) {
     const { question, questionChildProps } = props
-    const questionStore = useQuestionsStore()
+    const questionStore = useQuestionStore()
     if (!isChooserQuestion(question)) {
         throw TypeError()
     }

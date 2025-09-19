@@ -4,11 +4,11 @@ import BooleanQuestionComponent from "./BooleanComponent";
 import { QuestionChildProps, QuestionProps } from "./QuestionProps";
 import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
 import Question from "@/app/model/form_models/Question";
-import { useQuestionsStore } from "@/app/store";
+import { useQuestionStore } from "@/app/store";
 
 export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
     const { question, questionChildProps } = props
-    const questionStore = useQuestionsStore()
+    const questionStore = useQuestionStore()
     if (!isMultipleChoiceQuestion(question)) {
         throw TypeError()
     }

@@ -1,11 +1,11 @@
 import { Checkbox, Stack, Typography } from '@mui/material';
 import { QuestionProps } from './QuestionProps';
 import { isBooleanQuestion } from '@/app/model/form_models/BooleanQuestion';
-import { useQuestionsStore } from '@/app/store';
+import { useQuestionStore } from '@/app/store';
 
 export default function BooleanQuestionComponent(props: QuestionProps) {
     const { question, questionChildProps } = props
-    const questionStore = useQuestionsStore()
+    const questionStore = useQuestionStore()
     if (!isBooleanQuestion(question)) {
         throw TypeError()
     }

@@ -1,11 +1,11 @@
 import { Grid2, TextField } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
 import { isFreeTextQuestion } from "@/app/model/form_models/FreeTextQuestion";
-import { useQuestionsStore } from "@/app/store";
+import { useQuestionStore } from "@/app/store";
 
 export default function FreeTextQuestionComponent(props: QuestionProps) {
     const { question, questionChildProps } = props
-    const questionStore = useQuestionsStore()
+    const questionStore = useQuestionStore()
     if (!isFreeTextQuestion(question)) {
         throw TypeError()
     }
