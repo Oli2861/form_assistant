@@ -11,7 +11,7 @@ export default function Home() {
 
     const questionStore = useQuestionStore()
     React.useEffect(() => {
-        questionStore.loadForm()
+        questionStore.createConv()
     }, [])
 
     return <Stack>
