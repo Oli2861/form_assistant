@@ -49,7 +49,7 @@ function QuestionHeader(
         >
             <IconButton
                 onClick={() => {
-                    if(questionChildProps === null)
+                    if (questionChildProps === null)
                         questionStore.updateEditQuestion(question)
                     else
                         questionChildProps.handleStateChange(question)
@@ -60,7 +60,7 @@ function QuestionHeader(
             </IconButton>
             <IconButton
                 onClick={() => {
-                    if(questionChildProps === null)
+                    if (questionChildProps === null)
                         questionStore.remove(question)
                     else
                         questionChildProps.onDismiss(question)

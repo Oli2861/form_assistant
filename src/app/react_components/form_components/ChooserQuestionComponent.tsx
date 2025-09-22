@@ -1,4 +1,4 @@
-import { Grid2, Select, MenuItem } from "@mui/material";
+import { Grid, Select, MenuItem } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
 import { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
 import { useQuestionStore } from "@/app/store";
@@ -10,8 +10,8 @@ export default function ChooserQuestionComponent(props: QuestionProps) {
         throw TypeError()
     }
 
-    return <Grid2>
-        <Grid2 size={4}>
+    return <Grid>
+        <Grid size={4}>
             <Select
                 value={question.state}
                 onChange={(e) => {
@@ -27,6 +27,6 @@ export default function ChooserQuestionComponent(props: QuestionProps) {
                     question.options.map((curr: string, index: number) => <MenuItem key={index} value={curr}>{curr}</MenuItem>)
                 }
             </Select>
-        </Grid2>
-    </Grid2 >
+        </Grid>
+    </Grid >
 }

@@ -6,6 +6,7 @@ import { fetchForm } from './network/form'
 import { createConversation } from './network/conversation'
 import { createConversationSlice } from './store/ConversationSlice'
 import Conversation from './model/conversationModels/Conversation'
+import { Message } from "../model/conversationModels/Message";
 
 export interface QuestionState {
     loadForm: (conversation: Conversation) => void
@@ -20,6 +21,12 @@ export interface QuestionState {
     conversation: Conversation | null
     createConv: () => void
     updateConversation: (conversation: null | Conversation) => void
+
+    inputAllowed: boolean
+
+    messageArr: Array<Message>
+    addMessage: (message: Message) => void
+    addUserMessage: (message: Message) => void
 }
 
 export const useQuestionStore = create<QuestionState>((set) => {

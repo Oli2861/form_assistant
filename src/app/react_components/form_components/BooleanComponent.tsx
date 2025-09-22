@@ -13,7 +13,7 @@ export default function BooleanQuestionComponent(props: QuestionProps) {
         direction="row"
         spacing={2}
         sx={{
-            alignItems: "center"
+            alignItems: "center",
         }}>
         <Checkbox
             checked={question.state}
