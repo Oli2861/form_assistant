@@ -1,5 +1,5 @@
-import Conversation from "../model/conversationModels/Conversation";
-import { Message } from "../model/conversationModels/Message";
+import Conversation from "../model/conversation/Conversation";
+import { Message } from "../model/conversation/Message";
 import { QuestionState } from "./store";
 
 export const createConversationSlice = (set: any) => ({
@@ -10,17 +10,10 @@ export const createConversationSlice = (set: any) => ({
         })
     ),
 
-    inputAllowed: true,
-
     messageArr: new Array<Message>(),
     addMessage: (message: Message) => set(
         (state: QuestionState) => ({
             messageArr: new Array(...state.messageArr, message)
         })
     ),
-    addUserMessage: (message: Message) => set(
-        (state: QuestionState) => ({
-            messageArr: new Array(...state.messageArr, message)
-        })
-    )
 })

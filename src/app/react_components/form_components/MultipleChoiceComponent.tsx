@@ -1,9 +1,9 @@
-import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
+import BooleanQuestion from "@/app/model/form/BooleanQuestion";
 import { Grid } from "@mui/material";
 import BooleanQuestionComponent from "./BooleanComponent";
 import { QuestionChildProps, QuestionProps } from "./QuestionProps";
-import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
-import Question from "@/app/model/form_models/Question";
+import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form/MultipleChoiceQuestion";
+import Question from "@/app/model/form/Question";
 import { useQuestionStore } from "@/app/store";
 
 export default function MultipleChoiceQuestionComponent(props: QuestionProps) {

@@ -1,4 +1,4 @@
-import Question from "@/app/model/form_models/Question";
+import Question from "@/app/model/form/Question";
 
 export default interface QuestionEditorProps {
     question: Question

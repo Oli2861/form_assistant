@@ -1,4 +1,4 @@
-import { isFreeTextQuestion } from "@/app/model/form_models/FreeTextQuestion";
+import { isFreeTextQuestion } from "@/app/model/form/FreeTextQuestion";
 import QuestionEditorProps from "./QuestionEditorProps";
 
 export default function FreeTextQuestionEditorComponent(props: QuestionEditorProps) {

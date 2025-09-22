@@ -7,7 +7,7 @@ import BooleanQuestionComponent from './BooleanComponent';
 import MultipleChoiceQuestionComponent from './MultipleChoiceComponent';
 import ChooserQuestionComponent from './ChooserQuestionComponent';
 import FreeTextQuestionComponent from './FreeTextComponent';
-import { resolveQuestionType } from '@/app/model/form_models/utility';
+import { resolveQuestionType } from '@/app/model/form/utility';
 import { useQuestionStore } from '@/app/store';
 
 const componentMap = new Map<string, any>([

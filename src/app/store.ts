@@ -1,12 +1,12 @@
 import { create } from 'zustand'
-import Question from './model/form_models/Question'
+import Question from './model/form/Question'
 import { createEditQuestionSlice } from './store/EditQuestionSlice'
 import { createQuestionListSlice } from './store/QuestionListSlice'
 import { fetchForm } from './network/form'
-import { createConversation } from './network/conversation'
+import { createConversation, postMessage } from './network/conversation'
 import { createConversationSlice } from './store/ConversationSlice'
-import Conversation from './model/conversationModels/Conversation'
-import { Message } from "../model/conversationModels/Message";
+import Conversation from './model/conversation/Conversation'
+import { Message } from './model/conversation/Message'
 
 export interface QuestionState {
     loadForm: (conversation: Conversation) => void
@@ -22,11 +22,8 @@ export interface QuestionState {
     createConv: () => void
     updateConversation: (conversation: null | Conversation) => void
 
-    inputAllowed: boolean
-
     messageArr: Array<Message>
     addMessage: (message: Message) => void
-    addUserMessage: (message: Message) => void
 }
 
 export const useQuestionStore = create<QuestionState>((set) => {
@@ -43,6 +40,14 @@ export const useQuestionStore = create<QuestionState>((set) => {
     const loadForm = async (conversation: Conversation) => {
         const result = await fetchForm(conversation.conversationId)
         questionListSlice.updateList(result.questions)
+    }
+
+    const getResponse = async () => {
+    }
+
+    const addUserMessage = async (conversationId: number, message: Message) => {
+        conversationSlice.addMessage(message)
+        const response = await postMessage(conversationId, message)
     }
 
     return {

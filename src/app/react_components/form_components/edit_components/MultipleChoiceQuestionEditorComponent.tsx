@@ -1,7 +1,7 @@
-import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
+import BooleanQuestion from "@/app/model/form/BooleanQuestion";
 import AddIcon from "@mui/icons-material/Add";
 import { Grid, Stack, IconButton } from "@mui/material";
-import { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
+import { isMultipleChoiceQuestion } from "@/app/model/form/MultipleChoiceQuestion";
 import QuestionEditorProps from "./QuestionEditorProps";
 import QuestionEditor from "./QuestionEditor";
 

@@ -1,4 +1,4 @@
-import Question from "../model/form_models/Question";
+import Question from "../model/form/Question";
 import { QuestionState } from './store'
 
 export const createEditQuestionSlice = (set: any) => ({

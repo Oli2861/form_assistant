@@ -1,6 +1,6 @@
 import { Grid, Select, MenuItem } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
-import { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
+import { isChooserQuestion } from "@/app/model/form/ChooserQuestion";
 import { useQuestionStore } from "@/app/store";
 
 export default function ChooserQuestionComponent(props: QuestionProps) {

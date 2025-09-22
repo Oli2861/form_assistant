@@ -1,9 +1,9 @@
 import react, { Dispatch, SetStateAction } from "react"
-import BooleanQuestion from "../model/form_models/BooleanQuestion";
-import ChooserQuestion from "../model/form_models/ChooserQuestion";
-import FreeTextQuestion from "../model/form_models/FreeTextQuestion";
-import MultipleChoiceQuestion from "../model/form_models/MultipleChoiceQuestion";
-import Question from "../model/form_models/Question";
+import BooleanQuestion from "../model/form/BooleanQuestion";
+import ChooserQuestion from "../model/form/ChooserQuestion";
+import FreeTextQuestion from "../model/form/FreeTextQuestion";
+import MultipleChoiceQuestion from "../model/form/MultipleChoiceQuestion";
+import Question from "../model/form/Question";
 
 export default class SectionViewModel {
     private setQuestions: Dispatch<SetStateAction<Array<Question>>>

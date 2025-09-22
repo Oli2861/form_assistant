@@ -3,16 +3,16 @@ import { Button, IconButton, MenuItem, Select, Stack, TextField, Typography } fr
 import QuestionEditorProps from "./QuestionEditorProps";
 import CloseIcon from "@mui/icons-material/Close";
 import CheckIcon from "@mui/icons-material/Check";
-import Question from "@/app/model/form_models/Question";
-import { resolveQuestionType } from "@/app/model/form_models/utility";
+import Question from "@/app/model/form/Question";
+import { resolveQuestionType } from "@/app/model/form/utility";
 import BooleanQuestionEditorComponent from "./BooleanQuestionEditorComponent";
 import MultipleChoiceQuestionEditorComponent from "./MultipleChoiceQuestionEditorComponent";
 import ChooserQuestionEditorComponent from "./ChooserQuestionEditorComponent";
 import FreeTextQuestionEditorComponent from "./FreeTextQuestionEditorComponent";
-import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
-import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form_models/MultipleChoiceQuestion";
-import ChooserQuestion, { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
-import FreeTextQuestion from "@/app/model/form_models/FreeTextQuestion";
+import BooleanQuestion from "@/app/model/form/BooleanQuestion";
+import MultipleChoiceQuestion, { isMultipleChoiceQuestion } from "@/app/model/form/MultipleChoiceQuestion";
+import ChooserQuestion, { isChooserQuestion } from "@/app/model/form/ChooserQuestion";
+import FreeTextQuestion from "@/app/model/form/FreeTextQuestion";
 import QuestionComponent from "../QuestionComponent";
 import { useQuestionStore } from "@/app/store";
 

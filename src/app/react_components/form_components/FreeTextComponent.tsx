@@ -1,6 +1,6 @@
 import { Grid, TextField } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
-import { isFreeTextQuestion } from "@/app/model/form_models/FreeTextQuestion";
+import { isFreeTextQuestion } from "@/app/model/form/FreeTextQuestion";
 import { useQuestionStore } from "@/app/store";
 
 export default function FreeTextQuestionComponent(props: QuestionProps) {

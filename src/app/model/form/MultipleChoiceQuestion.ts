@@ -1,4 +1,4 @@
-import Question, { isQuestion } from '@/app/model/form_models/Question';
+import Question, { isQuestion } from '@/app/model/form/Question';
 import BooleanQuestion from './BooleanQuestion';
 
 import { z } from "zod";

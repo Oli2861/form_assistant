@@ -2,8 +2,8 @@ import react from "react";
 import { Box, Grid, List, ListItem, TextField } from "@mui/material";
 import MuiMarkdown from 'mui-markdown';
 import React from "react";
-import { ChatRole } from "@/app/model/conversationModels/ChatRole";
-import { Message } from "@/app/model/conversationModels/Message";
+import { ChatRole } from "@/app/model/conversation/ChatRole";
+import { Message } from "@/app/model/conversation/Message";
 import { hideScrollbarStyle } from "@/app/utils/reactUtils";
 import { useQuestionStore } from "@/app/store";
 
@@ -105,7 +105,7 @@ export function ChatInputDisplay(
         setText("")
     }
     const onInputChange = (event: any) => {
-        if (store.inputAllowed)
+        if (store.conversation?.inputAllowed)
             setText(event.target.value)
     }
 

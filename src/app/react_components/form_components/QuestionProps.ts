@@ -1,6 +1,6 @@
-import Question from "@/app/model/form_models/Question";
+import Question from "@/app/model/form/Question";
 
-export interface QuestionChildProps{
+export interface QuestionChildProps {
     handleStateChange: (question: Question) => void
     onDismiss: (question: Question) => void
 }
@@ -13,7 +13,7 @@ export interface QuestionProps {
 
 export const defaultProps = {
     isTopLevelQuestion: true,
-    handleStateChange: () => {},
-    onDismiss: (_: Question) => {},
-    onSettingsRequest: (_: Question) => {},
+    handleStateChange: () => { },
+    onDismiss: (_: Question) => { },
+    onSettingsRequest: (_: Question) => { },
 }

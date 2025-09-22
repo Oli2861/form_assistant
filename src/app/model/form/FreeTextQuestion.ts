@@ -1,4 +1,4 @@
-import Question, { isQuestion } from '@/app/model/form_models/Question';
+import Question, { isQuestion } from '@/app/model/form/Question';
 import { z } from "zod";
 
 export default class FreeTextQuestion extends Question {
@@ -6,6 +6,7 @@ export default class FreeTextQuestion extends Question {
         id: z.string(),
         text: z.string(),
         state: z.string(),
+        proposedState: z.string().nullable().default(null),
         isGenerated: z.boolean().default(false),
         serializationInfo: z.string().default("FreeTextQuestion")
     })
@@ -14,6 +15,7 @@ export default class FreeTextQuestion extends Question {
         public id: string,
         public text: string,
         public state: string,
+        public proposedState: string | null = null,
         public isGenerated: boolean = false,
         public serializationInfo: string = "FreeTextQuestion"
     ) {
@@ -22,19 +24,19 @@ export default class FreeTextQuestion extends Question {
 
     public static validate(obj: any): FreeTextQuestion {
         const parsed = FreeTextQuestion.schema.parse(obj)
-        return new FreeTextQuestion(parsed.id, parsed.text, parsed.state, parsed.isGenerated, parsed.serializationInfo)
+        return new FreeTextQuestion(parsed.id, parsed.text, parsed.state, null, parsed.isGenerated, parsed.serializationInfo)
     }
 
     getUpdatedCopy(newState: string): FreeTextQuestion {
-        return new FreeTextQuestion(this.id, this.text, newState, this.isGenerated)
+        return new FreeTextQuestion(this.id, this.text, newState, this.proposedState, this.isGenerated)
     }
 
     getUpdatedCopyTextChange(newState: string): FreeTextQuestion {
-        return new FreeTextQuestion(this.id, newState, this.state, this.isGenerated)
+        return new FreeTextQuestion(this.id, newState, this.state, this.proposedState, this.isGenerated)
     }
 
     static fromQuestion(other: Question): Question {
-        return new FreeTextQuestion(other.id, other.text, "", other.isGenerated)
+        return new FreeTextQuestion(other.id, other.text, "", null, other.isGenerated)
     }
 }
 

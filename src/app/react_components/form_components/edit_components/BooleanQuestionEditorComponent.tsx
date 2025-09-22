@@ -1,4 +1,4 @@
-import { isBooleanQuestion } from '@/app/model/form_models/BooleanQuestion';
+import { isBooleanQuestion } from '@/app/model/form/BooleanQuestion';
 import QuestionEditorProps from './QuestionEditorProps';
 
 export default function BooleanQuestionEditorComponent(props: QuestionEditorProps) {

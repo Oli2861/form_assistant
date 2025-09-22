@@ -1,4 +1,4 @@
-import Form from "../model/form_models/Form"
+import Form from "../model/form/Form"
 
 export async function fetchForm(conversationId: number): Promise<Form> {
     const response = await fetch(

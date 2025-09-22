@@ -1,9 +1,9 @@
-import BooleanQuestion from "@/app/model/form_models/BooleanQuestion";
-import ChooserQuestion from "@/app/model/form_models/ChooserQuestion";
-import Form from "@/app/model/form_models/Form";
-import FreeTextQuestion from "@/app/model/form_models/FreeTextQuestion";
-import MultipleChoiceQuestion from "@/app/model/form_models/MultipleChoiceQuestion";
-import Question from "@/app/model/form_models/Question";
+import BooleanQuestion from "@/app/model/form/BooleanQuestion";
+import ChooserQuestion from "@/app/model/form/ChooserQuestion";
+import Form from "@/app/model/form/Form";
+import FreeTextQuestion from "@/app/model/form/FreeTextQuestion";
+import MultipleChoiceQuestion from "@/app/model/form/MultipleChoiceQuestion";
+import Question from "@/app/model/form/Question";
 const defaultQuestions: Array<Question> = [
     new BooleanQuestion("2", "Is the sky grey?", false),
     new ChooserQuestion("1", "Is the sky blue?", "A", ["A", "B", "C"]),
@@ -12,7 +12,7 @@ const defaultQuestions: Array<Question> = [
 ]
 export default class FormService {
 
-    getForm(conversationId: number): Form | null{
+    getForm(conversationId: number): Form | null {
         console.log(`FormService.getForm: Reading a form for conversation with id=${conversationId}`)
         const form: Form = new Form(defaultQuestions)
         return form

@@ -1,6 +1,6 @@
 "use client"
 import React from "react";
-import Question from "./model/form_models/Question";
+import Question from "./model/form/Question";
 import { Stack } from "@mui/material";
 import QuestionComponent from "./react_components/form_components/QuestionComponent";
 import QuestionEditor from "./react_components/form_components/edit_components/QuestionEditor";
@@ -9,7 +9,6 @@ import Grid from '@mui/material/Grid'
 import Chat from "./react_components/chat_components/Chat";
 
 export default function Home() {
-
 
     const questionStore = useQuestionStore()
     React.useEffect(() => {

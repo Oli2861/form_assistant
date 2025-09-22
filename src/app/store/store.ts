@@ -1,9 +1,9 @@
 import { create } from 'zustand'
-import Question from '../model/form_models/Question'
+import Question from '../model/form/Question'
 import { createQuestionListSlice } from './QuestionListSlice'
 import { createEditQuestionSlice } from './EditQuestionSlice'
 import { createConversationSlice } from './ConversationSlice'
-import Conversation from '../model/conversationModels/Conversation'
+import Conversation from '../model/conversation/Conversation'
 
 export interface QuestionState {
     questions: Array<Question>

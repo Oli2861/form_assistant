@@ -1,7 +1,7 @@
 import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
 import { IconButton, Stack, TextField } from "@mui/material";
-import { isChooserQuestion } from "@/app/model/form_models/ChooserQuestion";
+import { isChooserQuestion } from "@/app/model/form/ChooserQuestion";
 import QuestionEditorProps from "./QuestionEditorProps";
 
 function OptionEditorComponent(
