@@ -21,7 +21,10 @@ export default class FormService {
 
     public async getForm(conversationId: number): Promise<Form | null> {
         console.log(`FormService.getForm: Reading a form for conversation with id=${conversationId}`)
-        return await this.formRepository.get(conversationId)
+        const read = await this.formRepository.get(conversationId)
+        if (read.questions.length === 0)
+            return await this.createForm(conversationId, new Form(defaultQuestions))
+        return read
     }
 
     public async updateForm(conversationId: number, form: Form): Promise<Form> {

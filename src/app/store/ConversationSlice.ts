@@ -16,4 +16,14 @@ export const createConversationSlice = (set: any) => ({
             messageArr: new Array(...state.messageArr, message)
         })
     ),
+    updateMessages: (messages: Array<Message>) => set(
+        (state: QuestionState) => ({
+            messageArr: messages
+        })
+    ),
+    addNewMessages: (messages: Array<Message>) => set(
+        (state: QuestionState) => ({
+            messageArr: new Array(...state.messageArr, ...messages)
+        })
+    )
 })

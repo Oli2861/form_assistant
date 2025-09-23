@@ -3,10 +3,11 @@ import Question from './model/form/Question'
 import { createEditQuestionSlice } from './store/EditQuestionSlice'
 import { createQuestionListSlice } from './store/QuestionListSlice'
 import { fetchForm } from './network/form'
-import { createConversation, postMessage } from './network/conversation'
+import { createConversation, fetchMessages, postMessage } from './network/conversation'
 import { createConversationSlice } from './store/ConversationSlice'
 import Conversation from './model/conversation/Conversation'
 import { Message } from './model/conversation/Message'
+import { ResponseModel } from './model/Response'
 
 export interface QuestionState {
     loadForm: (conversation: Conversation) => void
@@ -25,6 +26,8 @@ export interface QuestionState {
     messageArr: Array<Message>
     addMessage: (message: Message) => void
     addUserMessage: (conversation: Conversation, message: Message) => void
+    updateMessages: (messages: Array<Message>) => void
+    addNewMessages: (messages: Array<Message>) => void
 }
 
 export const useQuestionStore = create<QuestionState>((set) => {
@@ -35,22 +38,35 @@ export const useQuestionStore = create<QuestionState>((set) => {
     const createConv = async () => {
         const result = await createConversation()
         conversationSlice.updateConversation(result)
+        loadMessages(result)
         loadForm(result)
     }
 
-    const loadForm = async (conversation: Conversation) => {
-        if (conversation.conversationId === null)
+    const loadMessages = async (conversation: Conversation) => {
+        if (conversation.id === null)
             throw Error("No conversation id present")
-        const result = await fetchForm(conversation.conversationId)
+        const response = await fetchMessages(conversation.id)
+        conversationSlice.updateMessages(response)
+    }
+
+    const loadForm = async (conversation: Conversation) => {
+        if (conversation.id === null)
+            throw Error("No conversation id present")
+        const result = await fetchForm(conversation.id)
         questionListSlice.updateList(result.questions)
     }
 
 
-    const addUserMessage = async (conversation: Conversation, message: Message) => {
-        if (conversation.conversationId === null)
+    const addUserMessage = async (conversation: Conversation, message: Message, messages: Array<Message>) => {
+        if (conversation.id === null)
             throw Error("No conversation id present")
         conversationSlice.addMessage(message)
-        const response = await postMessage(conversation.conversationId, message)
+        const response: ResponseModel = await postMessage(conversation.id, message)
+
+        conversationSlice.updateMessages(response.messages)
+        conversationSlice.updateConversation(response.conversation)
+        questionListSlice.updateList(response.form.questions)
+
     }
 
     return {

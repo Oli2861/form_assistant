@@ -11,7 +11,7 @@ export async function GET(request: Request) {
         {
             status: 201,
             headers: {
-                "location": `/conversation?conversationId=${conv.conversationId}`,
+                "location": `/conversation?conversationId=${conv.id}`,
                 "Content-Type": "application/json"
             }
         }

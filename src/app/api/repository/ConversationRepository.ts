@@ -20,6 +20,7 @@ export class ConversationRepository {
         })
         if (result === undefined)
             return null
+        console.log(result)
         return Conversation.validate(result)
     }
 }

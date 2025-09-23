@@ -56,9 +56,9 @@ export async function POST(request: Request) {
     const response = await service.addMessageAndGetResponse(conversationIdOrResponse, validatedData)
     console.log(JSON.stringify(response, null, 4))
     return new Response(
-        JSON.stringify({
+        JSON.stringify(
             response
-        }),
+        ),
         {
             status: 201,
             headers: {

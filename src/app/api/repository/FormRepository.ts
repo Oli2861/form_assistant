@@ -51,7 +51,7 @@ export class FormRepository {
     private async insertQuestion(conversationId: number, question: Question): Promise<string> {
         const parsed = createInsertSchema(questionTable).parse({
             conversationId: conversationId,
-            questionJson: question
+            questionJson: JSON.stringify(question)
         })
         const inserted = await this.db.insert(questionTable).values(parsed).returning()
         const id = inserted[0].id

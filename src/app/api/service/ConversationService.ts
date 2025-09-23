@@ -19,7 +19,7 @@ export default class ConversationService {
         console.log("ConversationService.createConversation: Createing a new conversation")
         const conversation = new Conversation(null, true)
         const id = await this.conversationRepository.add(conversation)
-        conversation.conversationId = id
+        conversation.id = id
         return conversation
     }
     public async getById(id: number): Promise<Conversation | null> {
@@ -38,7 +38,10 @@ export default class ConversationService {
         if (messages === null)
             throw Error("No messagegs found")
         this.addMessage(id, message)
-        const [messagesNew, form] = await this.agent.respond(messages, id)
+        const [messagesNew, form] = await this.agent.respond([...messages, message], id)
+        for (const m of messagesNew) {
+            await this.addMessage(id, m)
+        }
         return new ResponseModel(conv, messagesNew, form)
     }
 
