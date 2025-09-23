@@ -3,12 +3,12 @@ import * as z from "zod";
 export default class Conversation {
 
     public static schema = z.object({
-        conversationId: z.number(),
+        conversationId: z.number().nullable(),
         inputAllowed: z.boolean()
     })
 
     constructor(
-        public conversationId: number,
+        public conversationId: number | null,
         public inputAllowed: boolean,
     ) { }
 

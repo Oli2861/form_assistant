@@ -101,7 +101,11 @@ export function ChatInputDisplay(
     const [text, setText] = react.useState<string>("")
     const onSend = () => {
         const newMsg = new Message(ChatRole.USER, text)
-        store.addUserMessage(newMsg)
+        if (store.conversation === null) {
+            console.log("No conversation present")
+            return
+        }
+        store.addUserMessage(store.conversation, newMsg)
         setText("")
     }
     const onInputChange = (event: any) => {

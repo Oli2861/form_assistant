@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export async function postMessage(conversationId: number, message: Message): Promise<boolean> {
     const response = await fetch(
-        `http://localhost:3000/api/conversation/message&conversationId=${conversationId}`,
+        `http://localhost:3000/api/conversation/message?conversationId=${conversationId}`,
         {
             body: JSON.stringify(message),
             method: "POST",
@@ -21,7 +21,7 @@ export async function postMessage(conversationId: number, message: Message): Pro
 
 export async function getMessagegs(conversationId: number): Promise<Array<Message>> {
     const response = await fetch(
-        `http://localhost:3000/api/conversation/message&conversationId=${conversationId}`,
+        `http://localhost:3000/api/conversation/message?conversationId=${conversationId}`,
         {
             method: "GET",
             "headers": {

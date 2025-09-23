@@ -4,7 +4,7 @@ import { AzureOpenAI } from "openai/azure.js"
 import { EasyInputMessage, ResponseFunctionToolCall, ResponseOutputItem, ResponseOutputRefusal, ResponseOutputText } from "openai/resources/responses/responses.mjs";
 import { ResponseInputItem, Tool } from "openai/resources/responses/responses.js";
 import { zodTextFormat } from 'openai/helpers/zod.mjs';
-import { MyTools } from './Tools';
+import { MyTools, proposeStateForBooleanQuestionTool, proposeStateForChooserQuestionTool, proposeStateForFreetextQuestionTool, proposeStateForMultipleChoiceQuestionTool } from './Tools';
 import FormService from '../service/FormService';
 import Form from '@/app/model/form/Form';
 import { Message } from '@/app/model/conversation/Message';
@@ -25,8 +25,8 @@ export function getClient(): [OpenAI, string, string] {
     if (!apiKey || !modelName || !embeddingModelName) {
         throw Error([
             'Missing or invalid environment variables:',
-            !apiKey && '- AZURE_OPENAI_API_KEY',
-            !modelName && '- AZURE_OPENAI_LLM_DEPLOYMENT_NAME_gpt_4o',
+            !apiKey && '- OPENAI_API_KEY',
+            !modelName && '- OPENAI_MODEL_NAME',
             !embeddingModelName && '- OPENAI_EMBEDDING_MODEL_NAME'
         ].filter(Boolean).join('\n'));
     }
@@ -78,6 +78,7 @@ export class Agent {
     private readonly client: OpenAI
     private readonly modelName: string
     private readonly tools: Array<MyTools>
+    private readonly formModifyingToolNames: Array<string>
     private readonly toolSchemas: Array<Tool>
 
     constructor(
@@ -86,12 +87,23 @@ export class Agent {
         const [client, modelName, embeddingModelName] = process.env.USE_AZURE === "true" ? getAzureClient() : getClient()
         this.client = client as OpenAI
         this.modelName = modelName
-        this.tools = []; // TODO
+        this.tools = [
+            proposeStateForFreetextQuestionTool,
+            proposeStateForChooserQuestionTool,
+            proposeStateForMultipleChoiceQuestionTool,
+            proposeStateForBooleanQuestionTool
+        ];
+        this.formModifyingToolNames = new Array(
+            proposeStateForFreetextQuestionTool,
+            proposeStateForChooserQuestionTool,
+            proposeStateForMultipleChoiceQuestionTool,
+            proposeStateForBooleanQuestionTool
+        ).map((t: MyTools) => t.name)
         this.toolSchemas = new Array()
         this.tools.map((tool: MyTools) => tool.schema).forEach((toolSchema: Tool) => this.toolSchemas.push(toolSchema))
     }
 
-    handleToolCall(toolCall: ResponseFunctionToolCall, form: Form): [ResponseInputItem.FunctionCallOutput, string, bool] {
+    handleToolCall(toolCall: ResponseFunctionToolCall, form: Form): [ResponseInputItem.FunctionCallOutput, string, boolean] {
         let isFormUpdate = false
         const toolName = toolCall.name
         const tool = this.tools.find(t => t.name === toolName);
@@ -107,7 +119,8 @@ export class Agent {
         try {
             const args: any = JSON.parse(toolCall.arguments)
 
-            if (tool.name === "TODO") {
+            if (this.formModifyingToolNames.indexOf(tool.name) > -1) {
+                args.form = form
                 isFormUpdate = true
             }
 
@@ -134,7 +147,7 @@ export class Agent {
         messages: Array<Message>,
         conversationId: number
     ): Promise<[Array<Message>, Form]> {
-        let form = this.formService.getForm(conversationId)
+        let form = await this.formService.getForm(conversationId)
         if (form === null)
             throw new AgentError("No form found")
 
@@ -170,8 +183,11 @@ export class Agent {
 
             } else if (output.type === "function_call") {
 
-                const [responseMsg, resultString] = this.handleToolCall(output, form)
+                const [responseMsg, resultString, isFormUpdate] = this.handleToolCall(output, form)
                 console.log("Tool call result:", resultString)
+
+                if (isFormUpdate)
+                    form = await this.formService.updateForm(conversationId, form)
 
                 history.push(output)
                 history.push(responseMsg)

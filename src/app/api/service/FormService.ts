@@ -4,6 +4,8 @@ import Form from "@/app/model/form/Form";
 import FreeTextQuestion from "@/app/model/form/FreeTextQuestion";
 import MultipleChoiceQuestion from "@/app/model/form/MultipleChoiceQuestion";
 import Question from "@/app/model/form/Question";
+import { FormRepository } from "../repository/FormRepository";
+
 const defaultQuestions: Array<Question> = [
     new BooleanQuestion("2", "Is the sky grey?", false),
     new ChooserQuestion("1", "Is the sky blue?", "A", ["A", "B", "C"]),
@@ -12,9 +14,22 @@ const defaultQuestions: Array<Question> = [
 ]
 export default class FormService {
 
-    getForm(conversationId: number): Form | null {
+    constructor(
+        private readonly formRepository = new FormRepository()
+    ) {
+    }
+
+    public async getForm(conversationId: number): Promise<Form | null> {
         console.log(`FormService.getForm: Reading a form for conversation with id=${conversationId}`)
-        const form: Form = new Form(defaultQuestions)
-        return form
+        return await this.formRepository.get(conversationId)
+    }
+
+    public async updateForm(conversationId: number, form: Form): Promise<Form> {
+        console.log(`FormService.getForm: Reading a form for conversation with id=${conversationId}`)
+        return this.formRepository.update(conversationId, form)
+    }
+
+    public async createForm(conversationId: number, form: Form): Promise<Form> {
+        return this.formRepository.create(conversationId, form)
     }
 }

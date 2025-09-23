@@ -1,5 +1,5 @@
+import Conversation from "@/app/model/conversation/Conversation";
 import ConversationService from "../service/ConversationService";
-import FormService from "../service/FormService";
 
 export function getConversationId(request: Request): number | Response {
     const url = new URL(request.url)
@@ -34,8 +34,8 @@ export async function GET(request: Request) {
     if (conversationIdOrResponse instanceof Response)
         return conversationIdOrResponse
 
-    const conversationService = new ConversationService(new FormService())
-    const result = conversationService.getById(conversationIdOrResponse)
+    const conversationService = new ConversationService()
+    const result: Conversation | null = await conversationService.getById(conversationIdOrResponse)
     if (result === null)
         return new Response(
             ("No conversation found for id " + conversationIdOrResponse),

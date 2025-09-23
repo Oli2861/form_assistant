@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export default class FreeTextQuestion extends Question {
     public static schema = z.object({
-        id: z.string(),
+        id: z.string().nullable(),
         text: z.string(),
         state: z.string(),
         proposedState: z.string().nullable().default(null),
@@ -12,7 +12,7 @@ export default class FreeTextQuestion extends Question {
     })
 
     constructor(
-        public id: string,
+        public id: string | null,
         public text: string,
         public state: string,
         public proposedState: string | null = null,

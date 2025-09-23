@@ -2,13 +2,14 @@ import { Message } from "@/app/model/conversation/Message"
 import ConversationService from "../../service/ConversationService"
 import { getConversationId } from "../route"
 import FormService from "../../service/FormService"
+import { Agent } from "../../ai/Agent"
 
 export async function GET(request: Request) {
     const conversationIdOrResponse = getConversationId(request)
     if (conversationIdOrResponse instanceof Response)
         return conversationIdOrResponse
-    const service = new ConversationService(new FormService())
-    const messages = service.getMessages(conversationIdOrResponse)
+    const service = new ConversationService(new Agent(new FormService()))
+    const messages = await service.getMessages(conversationIdOrResponse)
     if (messages === null)
         return new Response(
             "No messages found for conversationId " + conversationIdOrResponse,
@@ -51,8 +52,9 @@ export async function POST(request: Request) {
             }
         )
     const validatedData = Message.validate(parseRes.data)
-    const service = new ConversationService(new FormService())
-    const response = service.addMessage(conversationIdOrResponse, validatedData)
+    const service = new ConversationService(new Agent(new FormService()))
+    const response = await service.addMessageAndGetResponse(conversationIdOrResponse, validatedData)
+    console.log(JSON.stringify(response, null, 4))
     return new Response(
         JSON.stringify({
             response

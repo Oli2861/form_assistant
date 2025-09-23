@@ -3,7 +3,7 @@ import * as z from "zod";
 
 export default class BooleanQuestion extends Question {
     public static schema = z.object({
-        id: z.string(),
+        id: z.string().nullable(),
         text: z.string(),
         state: z.boolean().default(false),
         proposedState: z.boolean().nullable().default(null),
@@ -11,7 +11,7 @@ export default class BooleanQuestion extends Question {
         serializationInfo: z.string().default("BooleanQuestion"),
     })
     constructor(
-        public id: string,
+        public id: string | null,
         public text: string,
         public state: boolean = false,
         public proposedState: boolean | null = null,

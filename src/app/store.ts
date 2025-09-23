@@ -24,6 +24,7 @@ export interface QuestionState {
 
     messageArr: Array<Message>
     addMessage: (message: Message) => void
+    addUserMessage: (conversation: Conversation, message: Message) => void
 }
 
 export const useQuestionStore = create<QuestionState>((set) => {
@@ -38,21 +39,24 @@ export const useQuestionStore = create<QuestionState>((set) => {
     }
 
     const loadForm = async (conversation: Conversation) => {
+        if (conversation.conversationId === null)
+            throw Error("No conversation id present")
         const result = await fetchForm(conversation.conversationId)
         questionListSlice.updateList(result.questions)
     }
 
-    const getResponse = async () => {
-    }
 
-    const addUserMessage = async (conversationId: number, message: Message) => {
+    const addUserMessage = async (conversation: Conversation, message: Message) => {
+        if (conversation.conversationId === null)
+            throw Error("No conversation id present")
         conversationSlice.addMessage(message)
-        const response = await postMessage(conversationId, message)
+        const response = await postMessage(conversation.conversationId, message)
     }
 
     return {
         form: null,
         loadForm: loadForm,
+        addUserMessage: addUserMessage,
         createConv,
         ...questionListSlice,
         ...editQuestionSlice,

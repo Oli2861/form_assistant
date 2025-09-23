@@ -1,5 +1,6 @@
 import FormService from "@/app/api/service/FormService"
 import { getConversationId } from "../conversation/route"
+import Form from "@/app/model/form/Form"
 
 export async function GET(request: Request) {
     const conversationIdOrResponse = getConversationId(request)
@@ -7,7 +8,7 @@ export async function GET(request: Request) {
         return conversationIdOrResponse
 
     const service = new FormService()
-    const form = service.getForm(conversationIdOrResponse)
+    const form: Form | null = await service.getForm(conversationIdOrResponse)
     if (form === null)
         return new Response(
             "No form for conversation " + conversationIdOrResponse,

@@ -1,7 +1,7 @@
 export default abstract class Question {
 
     constructor(
-        public id: string,
+        public id: string | null,
         public text: string,
         public state: any,
         public isGenerated: boolean,

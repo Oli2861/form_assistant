@@ -1,31 +1,49 @@
 import Conversation from "@/app/model/conversation/Conversation";
 import { Message } from "@/app/model/conversation/Message";
 import { ResponseModel } from "@/app/model/Response";
+import { Agent } from "../ai/Agent";
+import { ConversationRepository } from "../repository/ConversationRepository";
+import { MessageRepository } from "../repository/MessageRepository";
 import FormService from "./FormService";
-import { Agent } from "../Agent";
 
 export default class ConversationService {
 
     constructor(
-        private agent: Agent
+        private readonly agent: Agent = new Agent(new FormService()),
+        private readonly conversationRepository: ConversationRepository = new ConversationRepository(),
+        private readonly messageRepository: MessageRepository = new MessageRepository()
     ) { }
 
 
-    public createConversation(): Conversation {
+    public async createConversation(): Promise<Conversation> {
         console.log("ConversationService.createConversation: Createing a new conversation")
-        return new Conversation(1, true)
+        const conversation = new Conversation(null, true)
+        const id = await this.conversationRepository.add(conversation)
+        conversation.conversationId = id
+        return conversation
     }
-    public getById(id: number): Conversation | null {
+    public async getById(id: number): Promise<Conversation | null> {
         console.log(`ConversationService.getById: Reading a conversation with id=${id}`)
-        return new Conversation(1, true)
+        return await this.conversationRepository.get(id)
     }
 
-    public addMessage(id: number, message: Message): ResponseModel {
-        const form = this.formService.getForm(id)
-        return true
+    public async addMessage(id: number, message: Message): Promise<number> {
+        return await this.messageRepository.add(id, message)
     }
-    public getMessages(id: number): Array<Message> | null {
-        return null
+    public async addMessageAndGetResponse(id: number, message: Message): Promise<ResponseModel> {
+        const conv = await this.getById(id)
+        const messages = await this.getMessages(id)
+        if (conv === null)
+            throw Error("Conversation not found")
+        if (messages === null)
+            throw Error("No messagegs found")
+        this.addMessage(id, message)
+        const [messagesNew, form] = await this.agent.respond(messages, id)
+        return new ResponseModel(conv, messagesNew, form)
+    }
+
+    public async getMessages(id: number): Promise<Array<Message>> {
+        return await this.messageRepository.get(id)
     }
 
 }

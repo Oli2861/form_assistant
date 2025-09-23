@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export default class MultipleChoiceQuestion extends Question {
     public static schema = z.object({
-        id: z.string(),
+        id: z.string().nullable(),
         text: z.string(),
         state: z.array(BooleanQuestion.schema),
         isGenerated: z.boolean().default(false),
@@ -13,7 +13,7 @@ export default class MultipleChoiceQuestion extends Question {
     })
 
     constructor(
-        public id: string,
+        public id: string | null,
         public text: string,
         public state: Array<BooleanQuestion> = [],
         public isGenerated: boolean = false,
