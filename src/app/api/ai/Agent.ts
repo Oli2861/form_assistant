@@ -155,7 +155,7 @@ export class Agent {
 
             const systemMessage: EasyInputMessage = {
                 role: "developer",
-                content: ``
+                content: `Current form: ${JSON.stringify(form)}`
             }
             history.push(systemMessage)
 

@@ -11,14 +11,16 @@ export class ProposalResponse {
         question: z.union(
             [BooleanQuestion.schema, MultipleChoiceQuestion.schema, ChooserQuestion.schema, FreeTextQuestion.schema]
         ),
-        isAccepted: z.boolean()
+        isAccepted: z.boolean(),
+        conversationId: z.number()
     })
     constructor(
         public question: Question,
-        public isAccepted: boolean
+        public isAccepted: boolean,
+        public conversationId: number
     ) { }
     public static validate(obj: any) {
         const parsed = this.schema.parse(obj)
-        return new ProposalResponse(validateQuestion(parsed.question), parsed.isAccepted)
+        return new ProposalResponse(validateQuestion(parsed.question), parsed.isAccepted, parsed.conversationId)
     }
 }

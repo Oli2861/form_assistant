@@ -60,14 +60,19 @@ export class FormRepository {
     }
 
 
-    public async handleProposalUpdate(question: Question, isAccepted: boolean): Promise<Form> {
+    public async handleProposalUpdate(conversationId: number, question: Question, isAccepted: boolean): Promise<Form> {
         if (question.id === null)
             throw Error("Unable to handle proposal updates for questions without ids")
 
         if (isAccepted)
             question.handleProposal(isAccepted)
 
-        const parsed = createInsertSchema(questionTable).parse(question)
+        const obj = {
+            conversationId: conversationId,
+            id: question.id,
+            questionJson: JSON.stringify(question)
+        }
+        const parsed = createInsertSchema(questionTable).parse(obj)
 
         const deleted = await this.db
             .delete(questionTable)

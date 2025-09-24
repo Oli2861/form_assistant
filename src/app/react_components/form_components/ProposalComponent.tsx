@@ -30,13 +30,22 @@ export default function ProposalComponent(
         >
             <IconButton
                 aria-label="Accept"
-                onClick={() => questionStore.proposedStateResponse(question, true)}
+                onClick={() => {
+                    if (questionStore.conversation === null || questionStore.conversation.id === null)
+                        throw Error("No conversation present")
+                    questionStore.proposedStateResponse(questionStore.conversation, question, true)
+                }}
             >
                 <CheckIcon />
             </IconButton>
             <IconButton
                 aria-label="Discard"
-                onClick={() => questionStore.proposedStateResponse(question, false)}
+                onClick={() => {
+                    if (questionStore.conversation === null || questionStore.conversation.id === null)
+                        throw Error("No conversation present")
+                    questionStore.proposedStateResponse(questionStore.conversation, question, false)
+                }
+                }
             >
                 <ClearIcon />
             </IconButton>

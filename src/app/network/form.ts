@@ -17,12 +17,12 @@ export async function fetchForm(conversationId: number): Promise<Form> {
     return parsed
 }
 
-export async function sendProposalResponse(question: Question, accepted: boolean): Promise<Form> {
+export async function sendProposalResponse(conversationId: number, question: Question, accepted: boolean): Promise<Form> {
     const response = await fetch(
         `http://localhost:3000/api/form`,
         {
             method: "PUT",
-            body: JSON.stringify(new ProposalResponse(question, accepted)),
+            body: JSON.stringify(new ProposalResponse(question, accepted, conversationId)),
             "headers": {
                 "Accept": "application/json",
                 "Content-Type": "application/json"

@@ -14,7 +14,7 @@ export interface QuestionState {
     questions: Array<Question>
     remove: (toBeRemoved: Question) => void
     update: (updatedQuestion: Question) => void
-    proposedStateResponse: (question: Question, accept: boolean) => void
+    proposedStateResponse: (conversation: Conversation, question: Question, accept: boolean) => void
 
     editQuestion: Question | null
     updateEditQuestion: (newEditQuestion: Question | null) => void

@@ -36,7 +36,7 @@ export async function PUT(request: Request) {
     const body = await request.json()
     const parsed = ProposalResponse.validate(body)
     const service = new FormService()
-    const form = await service.handleProposalUpdate(parsed.question, parsed.isAccepted)
+    const form = await service.handleProposalUpdate(parsed.conversationId, parsed.question, parsed.isAccepted)
     return new Response(
         JSON.stringify(form),
         {
