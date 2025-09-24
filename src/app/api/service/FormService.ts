@@ -35,4 +35,8 @@ export default class FormService {
     public async createForm(conversationId: number, form: Form): Promise<Form> {
         return this.formRepository.create(conversationId, form)
     }
+
+    public async handleProposalUpdate(question: Question, isAccepted: boolean): Promise<Form> {
+        return this.formRepository.handleProposalUpdate(question, isAccepted)
+    }
 }

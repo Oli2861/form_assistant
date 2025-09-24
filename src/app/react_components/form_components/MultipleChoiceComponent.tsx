@@ -28,7 +28,7 @@ export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
         {
             question.state.map((choice: BooleanQuestion, index: number) => {
                 return (
-                    <Grid size={4} key={index + choice.text}>
+                    <Grid key={index + choice.text}>
                         <BooleanQuestionComponent
                             question={choice}
                             isTopLevelQuestion={false}

@@ -1,6 +1,7 @@
 import FormService from "@/app/api/service/FormService"
 import { getConversationId } from "../conversation/route"
 import Form from "@/app/model/form/Form"
+import { ProposalResponse } from "@/app/model/ProposalResponse"
 
 export async function GET(request: Request) {
     const conversationIdOrResponse = getConversationId(request)
@@ -29,5 +30,21 @@ export async function GET(request: Request) {
                 }
             }
         )
+
+}
+export async function PUT(request: Request) {
+    const body = await request.json()
+    const parsed = ProposalResponse.validate(body)
+    const service = new FormService()
+    const form = await service.handleProposalUpdate(parsed.question, parsed.isAccepted)
+    return new Response(
+        JSON.stringify(form),
+        {
+            status: 200,
+            headers: {
+                "Content-Type": "application/json"
+            }
+        }
+    )
 
 }

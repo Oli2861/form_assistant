@@ -21,6 +21,13 @@ export default class FreeTextQuestion extends Question {
     ) {
         super(id, text, state, isGenerated, serializationInfo)
     }
+    handleProposal(isAccepted: boolean): void {
+        if (this.proposedState === null)
+            throw Error("Unable to accept proposed state, proposedState is null")
+        if (isAccepted)
+            this.state = this.proposedState
+        this.proposedState = null
+    }
 
     public static validate(obj: any): FreeTextQuestion {
         const parsed = FreeTextQuestion.schema.parse(obj)

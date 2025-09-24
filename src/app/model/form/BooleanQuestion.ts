@@ -21,6 +21,14 @@ export default class BooleanQuestion extends Question {
         super(id, text, state, isGenerated, serializationInfo)
     }
 
+    handleProposal(isAccepted: boolean): void {
+        if (this.proposedState === null)
+            throw Error("Unable to accept proposed state, proposedState is null")
+        if (isAccepted)
+            this.state = this.proposedState
+        this.proposedState = null
+    }
+
     getUpdatedCopy(newState: boolean): BooleanQuestion {
         return new BooleanQuestion(this.id, this.text, newState, this.proposedState, this.isGenerated)
     }

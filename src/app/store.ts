@@ -14,6 +14,7 @@ export interface QuestionState {
     questions: Array<Question>
     remove: (toBeRemoved: Question) => void
     update: (updatedQuestion: Question) => void
+    proposedStateResponse: (question: Question, accept: boolean) => void
 
     editQuestion: Question | null
     updateEditQuestion: (newEditQuestion: Question | null) => void
@@ -57,7 +58,7 @@ export const useQuestionStore = create<QuestionState>((set) => {
     }
 
 
-    const addUserMessage = async (conversation: Conversation, message: Message, messages: Array<Message>) => {
+    const addUserMessage = async (conversation: Conversation, message: Message) => {
         if (conversation.id === null)
             throw Error("No conversation id present")
         conversationSlice.addMessage(message)

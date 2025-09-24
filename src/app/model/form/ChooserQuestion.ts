@@ -23,6 +23,14 @@ export default class ChooserQuestion extends Question {
         super(id, text, state, isGenerated, serializationInfo)
     }
 
+    handleProposal(isAccepted: boolean): void {
+        if (this.proposedState === null)
+            throw Error("Unable to accept proposed state, proposedState is null")
+        if (isAccepted)
+            this.state = this.proposedState
+        this.proposedState = null
+    }
+
     static validate(obj: any): ChooserQuestion {
         const parsed = ChooserQuestion.schema.parse(obj)
         return new ChooserQuestion(parsed.id, parsed.text, parsed.state, parsed.options, parsed.proposedState, parsed.isGenerated, parsed.serializationInfo)

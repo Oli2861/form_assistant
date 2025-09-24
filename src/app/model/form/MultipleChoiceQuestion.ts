@@ -32,6 +32,9 @@ export default class MultipleChoiceQuestion extends Question {
             parsed.serializationInfo
         )
     }
+    handleProposal(): void {
+        throw Error("Cant accept proposal on MultipleChoiceQuestion-Level, only its sub-questions can hhave proposals")
+    }
 
     getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {
         const newStateArr = this.state.map((question) => question.id === newState.id ? newState : question)
@@ -43,7 +46,7 @@ export default class MultipleChoiceQuestion extends Question {
         return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
     }
     getUpdatedCopyChildAdd(): MultipleChoiceQuestion {
-        const newChild = new BooleanQuestion(this.id + Math.random(), "")
+        const newChild = new BooleanQuestion(null, "")
         return new MultipleChoiceQuestion(this.id, this.text, [...this.state, newChild], this.isGenerated)
     }
 

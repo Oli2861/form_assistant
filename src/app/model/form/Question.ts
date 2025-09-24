@@ -10,6 +10,7 @@ export default abstract class Question {
 
     abstract getUpdatedCopy(...args: any[]): Question;
     abstract getUpdatedCopyTextChange(text: string): Question;
+    abstract handleProposal(isAccepted: boolean): void
 
     equals(other: Question) {
         return this.id === other.id && this.text === other.text && this.isGenerated === other.isGenerated
@@ -20,3 +21,4 @@ export default abstract class Question {
 export function isQuestion(obj: any): obj is Question {
     return obj.id !== undefined && obj.text !== undefined && obj.state !== undefined && obj.isGenerated !== undefined
 }
+

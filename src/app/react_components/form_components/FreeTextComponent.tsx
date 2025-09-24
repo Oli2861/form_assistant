@@ -2,6 +2,7 @@ import { Grid, TextField } from "@mui/material";
 import { QuestionProps } from "./QuestionProps";
 import { isFreeTextQuestion } from "@/app/model/form/FreeTextQuestion";
 import { useQuestionStore } from "@/app/store";
+import ProposalComponent from "./ProposalComponent";
 
 export default function FreeTextQuestionComponent(props: QuestionProps) {
     const { question, questionChildProps } = props
@@ -10,22 +11,42 @@ export default function FreeTextQuestionComponent(props: QuestionProps) {
         throw TypeError()
     }
     return (
-        <TextField
-            fullWidth
-            multiline
-            minRows={4}
-            label={question.text}
-            name={question.text}
-            margin="normal"
-            value={question.state}
-            onChange={(e) => {
-                const newState = e.target.value
-                const newQuestion = question.getUpdatedCopy(newState)
-                if (questionChildProps === null)
-                    questionStore.update(newQuestion)
-                else
-                    questionChildProps.handleStateChange(newQuestion)
-            }}
-        />
+        <Grid>
+            <Grid>
+                <TextField
+                    fullWidth
+                    multiline
+                    minRows={4}
+                    label={question.text}
+                    name={question.text}
+                    margin="normal"
+                    value={question.state}
+                    onChange={(e) => {
+                        const newState = e.target.value
+                        const newQuestion = question.getUpdatedCopy(newState)
+                        if (questionChildProps === null)
+                            questionStore.update(newQuestion)
+                        else
+                            questionChildProps.handleStateChange(newQuestion)
+                    }}
+                />
+            </Grid>
+            <Grid>
+                {question.proposedState !== null &&
+                    <ProposalComponent question={question}>
+                        <TextField
+                            fullWidth
+                            multiline
+                            minRows={4}
+                            label={question.text}
+                            name={question.text}
+                            margin="normal"
+                            value={question.proposedState}
+                        />
+
+                    </ProposalComponent >
+                }
+            </Grid>
+        </Grid>
     )
 }
