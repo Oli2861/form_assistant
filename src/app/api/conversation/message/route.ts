@@ -41,16 +41,18 @@ export async function POST(request: Request) {
         return conversationIdOrResponse
     const body = await request.json()
     const parseRes = Message.schema.safeParse(body)
-    if (parseRes.error)
+    if (parseRes.error) {
+        console.error(parseRes.error.message)
         return new Response(
             ("Error: " + parseRes.error.message),
             {
-                status: 200,
+                status: 400,
                 headers: {
                     "Content-Type": "application/json"
                 }
             }
         )
+    }
     const validatedData = Message.validate(parseRes.data)
     const service = new ConversationService(new Agent(new FormService()))
     const response = await service.addMessageAndGetResponse(conversationIdOrResponse, validatedData)

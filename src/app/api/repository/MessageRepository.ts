@@ -16,7 +16,9 @@ export class MessageRepository {
             content: message.content,
         })
         const inserted = await this.db.insert(messageTable).values(parseResult).returning()
-        return inserted[0].id
+        const id = inserted[0].id
+        message.id = id
+        return id
     }
     public async get(conversationId: number): Promise<Array<Message>> {
         const result = await this.db.query.messageTable.findMany({

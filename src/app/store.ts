@@ -64,7 +64,7 @@ export const useQuestionStore = create<QuestionState>((set) => {
         conversationSlice.addMessage(message)
         const response: ResponseModel = await postMessage(conversation.id, message)
 
-        conversationSlice.updateMessages(response.messages)
+        conversationSlice.addNewMessages(response.messages)
         conversationSlice.updateConversation(response.conversation)
         questionListSlice.updateList(response.form.questions)
 

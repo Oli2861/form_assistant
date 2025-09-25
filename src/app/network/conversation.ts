@@ -17,9 +17,15 @@ export async function postMessage(conversationId: number, message: Message): Pro
     )
     if (!response.ok)
         throw Error(`Error while getting response ${response.status}, ${await response.json()}`)
-    const body = await response.json()
-    const validated = ResponseModel.validate(body)
-    return validated
+    try {
+        const body = await response.json()
+        const validated = ResponseModel.validate(body)
+        return validated
+    } catch (error) {
+        console.error(response)
+        console.error(error)
+        throw error
+    }
 }
 
 export async function fetchMessages(conversationId: number): Promise<Array<Message>> {

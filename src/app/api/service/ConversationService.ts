@@ -32,17 +32,29 @@ export default class ConversationService {
     }
     public async addMessageAndGetResponse(id: number, message: Message): Promise<ResponseModel> {
         const conv = await this.getById(id)
-        const messages = await this.getMessages(id)
+
         if (conv === null)
             throw Error("Conversation not found")
-        if (messages === null)
-            throw Error("No messagegs found")
+
         this.addMessage(id, message)
-        const [messagesNew, form] = await this.agent.respond([...messages, message], id)
-        for (const m of messagesNew) {
+        const messages = await this.getMessages(id)
+        if (messages === null)
+            throw Error("No messages found")
+
+        const [newHistory, form] = await this.agent.respond(messages, id)
+
+        const newMessages = newHistory
+            .filter((m) => m.id === null)
+
+        for (const m of newMessages) {
             await this.addMessage(id, m)
         }
-        return new ResponseModel(conv, messagesNew, form)
+
+        return new ResponseModel(
+            conv,
+            newMessages,
+            form
+        )
     }
 
     public async getMessages(id: number): Promise<Array<Message>> {

@@ -5,6 +5,9 @@ import FreeTextQuestion from "@/app/model/form/FreeTextQuestion";
 import MultipleChoiceQuestion from "@/app/model/form/MultipleChoiceQuestion";
 import Question from "@/app/model/form/Question";
 import { FormRepository } from "../repository/FormRepository";
+import { Message } from "@/app/model/conversation/Message";
+import { ChatRole } from "@/app/model/conversation/ChatRole";
+import { MessageRepository } from "../repository/MessageRepository";
 
 const defaultQuestions: Array<Question> = [
     new BooleanQuestion("2", "Is the sky grey?", false),
@@ -15,7 +18,8 @@ const defaultQuestions: Array<Question> = [
 export default class FormService {
 
     constructor(
-        private readonly formRepository = new FormRepository()
+        private readonly formRepository = new FormRepository(),
+        private readonly messageRepository = new MessageRepository()
     ) {
     }
 
@@ -37,6 +41,11 @@ export default class FormService {
     }
 
     public async handleProposalUpdate(conversationId: number, question: Question, isAccepted: boolean): Promise<Form> {
-        return this.formRepository.handleProposalUpdate(conversationId, question, isAccepted)
+        const response = await this.formRepository.handleProposalUpdate(conversationId, question, isAccepted)
+        const msgText = isAccepted
+            ? `The user accepted the assistants proposal '${question.proposedState}' of the question ${JSON.stringify(question)}`
+            : `The user declined the assistants proposed state '${question.proposedState}' for the question ${JSON.stringify(question)}.`
+        await this.messageRepository.add(conversationId, new Message(null, ChatRole.SYSTEM, msgText))
+        return response
     }
 }

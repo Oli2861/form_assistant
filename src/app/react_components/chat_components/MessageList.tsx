@@ -37,6 +37,7 @@ export function MessageList(
         }
     }, [messages.length]);
 
+    const displayedChatMessages = [ChatRole.USER, ChatRole.ASSISTANT]
 
     return (
         <Box
@@ -50,23 +51,27 @@ export function MessageList(
         >
             <List>
                 {
-                    messages.map((message: Message, index: number) => (
-                        <ListItem
-                            key={`message_list_item_${index}`}
-                            sx={{
-                                margin: "1vw",
-                                marginRight: message.role == ChatRole.USER ? "0vw" : "1vw",
-                                marginLeft: message.role == ChatRole.USER ? "1vw" : "0vw",
-                                float: message.role == ChatRole.USER ? "right" : "left",
-                                width: "50%",
-                                bgcolor: resolveColor(message.role),
-                                boxShadow: 2,
-                                borderRadius: 2
-                            }}
-                        >
-                            <MessageDisplay message={message} />
-                        </ListItem>
-                    ))
+                    messages
+                        .filter((message: Message) =>
+                            displayedChatMessages.indexOf(message.role) > -1
+                        )
+                        .map((message: Message, index: number) => (
+                            <ListItem
+                                key={`message_list_item_${index}`}
+                                sx={{
+                                    margin: "1vw",
+                                    marginRight: message.role == ChatRole.USER ? "0vw" : "1vw",
+                                    marginLeft: message.role == ChatRole.USER ? "1vw" : "0vw",
+                                    float: message.role == ChatRole.USER ? "right" : "left",
+                                    width: "50%",
+                                    bgcolor: resolveColor(message.role),
+                                    boxShadow: 2,
+                                    borderRadius: 2
+                                }}
+                            >
+                                <MessageDisplay message={message} />
+                            </ListItem>
+                        ))
                 }
             </List >
         </ Box >
@@ -100,7 +105,7 @@ export function ChatInputDisplay(
     const store = useQuestionStore()
     const [text, setText] = react.useState<string>("")
     const onSend = () => {
-        const newMsg = new Message(ChatRole.USER, text)
+        const newMsg = new Message(null, ChatRole.USER, text)
         if (store.conversation === null) {
             console.log("No conversation present")
             return

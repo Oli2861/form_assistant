@@ -5,7 +5,8 @@ export default abstract class Question {
         public text: string,
         public state: any,
         public isGenerated: boolean,
-        public serializationInfo: string
+        public serializationInfo: string,
+        public proposedState: any | null = null,
     ) { }
 
     abstract getUpdatedCopy(...args: any[]): Question;

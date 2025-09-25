@@ -175,7 +175,7 @@ export class Agent {
                     .map((item: ResponseOutputText | ResponseOutputRefusal) => item.type === "output_text" ? item.text : `The model refused to answer: ${item.refusal}`)
                     .join("\n")
 
-                const newMessage = new Message(ChatRole.ASSISTANT, text)
+                const newMessage = new Message(null, ChatRole.ASSISTANT, text)
                 messages.push(newMessage)
 
                 return [messages, form]
