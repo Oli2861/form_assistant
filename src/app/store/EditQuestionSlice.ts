@@ -7,6 +7,6 @@ export const createEditQuestionSlice = (set: any) => ({
         (state: QuestionState) => ({
             editQuestion: newEditQuestion
         })
-    )
+    ),
 })
 

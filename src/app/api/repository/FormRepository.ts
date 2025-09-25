@@ -59,38 +59,44 @@ export class FormRepository {
         return id
     }
 
+    public async updateQuestion(conversationId: number, question: Question) {
+        if (question.id === null) {
+            this.insertQuestion(conversationId, question)
+        } else {
+            const obj = {
+                conversationId: conversationId,
+                id: question.id,
+                questionJson: JSON.stringify(question)
+            }
+            const parsed = createInsertSchema(questionTable).parse(obj)
+
+            const deleted = await this.db
+                .delete(questionTable)
+                .where(eq(questionTable.id, question.id))
+                .returning()
+
+            if (deleted.length !== 1)
+                throw Error("Didnt delete the correct question " + JSON.stringify(deleted, null, 4))
+
+            const inserted = await this.db
+                .insert(questionTable)
+                .values(parsed)
+                .returning()
+
+            if (inserted.length !== 1)
+                throw Error("Didnt insert the correct question " + JSON.stringify(inserted, null, 4))
+        }
+
+        // TODO: Writes / Updates arent immediately reflected!
+        const form = await this.get(conversationId)
+        return form
+    }
 
     public async handleProposalUpdate(conversationId: number, question: Question, isAccepted: boolean): Promise<Form> {
         if (question.id === null)
             throw Error("Unable to handle proposal updates for questions without ids")
 
-        if (isAccepted)
-            question.handleProposal(isAccepted)
-
-        const obj = {
-            conversationId: conversationId,
-            id: question.id,
-            questionJson: JSON.stringify(question)
-        }
-        const parsed = createInsertSchema(questionTable).parse(obj)
-
-        const deleted = await this.db
-            .delete(questionTable)
-            .where(eq(questionTable.id, question.id))
-            .returning()
-
-        if (deleted.length !== 1)
-            throw Error("Didnt delete the correct question " + JSON.stringify(deleted, null, 4))
-
-        const inserted = await this.db
-            .insert(questionTable)
-            .values(parsed)
-            .returning()
-
-        if (inserted.length !== 1)
-            throw Error("Didnt insert the correct question " + JSON.stringify(inserted, null, 4))
-
-        const form = await this.get(deleted[0].conversationId)
-        return form
+        question.handleProposal(isAccepted)
+        return this.updateQuestion(conversationId, question)
     }
 }

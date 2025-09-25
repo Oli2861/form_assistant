@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import Question from './model/form/Question'
 import { createEditQuestionSlice } from './store/EditQuestionSlice'
 import { createQuestionListSlice } from './store/QuestionListSlice'
-import { fetchForm } from './network/form'
+import { fetchForm, updateQuestionOfForm } from './network/form'
 import { createConversation, fetchMessages, postMessage } from './network/conversation'
 import { createConversationSlice } from './store/ConversationSlice'
 import Conversation from './model/conversation/Conversation'
@@ -14,11 +14,12 @@ export interface QuestionState {
     questions: Array<Question>
     remove: (toBeRemoved: Question) => void
     update: (updatedQuestion: Question) => void
+    addQuestion: (question: Question) => void
     proposedStateResponse: (conversation: Conversation, question: Question, accept: boolean) => void
 
     editQuestion: Question | null
     updateEditQuestion: (newEditQuestion: Question | null) => void
-    saveAndDismiss: (updatedCopy: Question) => void
+    saveAndDismiss: (conversation: Conversation, updatedCopy: Question) => void
 
     conversation: Conversation | null
     createConv: () => void
@@ -69,18 +70,31 @@ export const useQuestionStore = create<QuestionState>((set) => {
         questionListSlice.updateList(response.form.questions)
 
     }
+    const addQuestion = async (question: Question) => set(
+        (state: QuestionState) => {
+            editQuestionSlice.updateEditQuestion(question)
+            return {
+                questions: [...state.questions, question]
+            }
+        }
+    )
+    const saveAndDismiss = async (conversation: Conversation, updatedCopy: Question) => {
+        if (conversation.id === null)
+            throw Error("No conversation id present")
+        editQuestionSlice.updateEditQuestion(null)
+        const newForm = await updateQuestionOfForm(conversation.id, updatedCopy)
+        questionListSlice.updateList(newForm.questions)
+    }
 
     return {
         form: null,
         loadForm: loadForm,
         addUserMessage: addUserMessage,
         createConv,
+        addQuestion,
+        saveAndDismiss,
         ...questionListSlice,
         ...editQuestionSlice,
         ...conversationSlice,
-        saveAndDismiss: (updatedCopy: Question) => {
-            questionListSlice.update(updatedCopy)
-            editQuestionSlice.updateEditQuestion(null)
-        },
     }
 })

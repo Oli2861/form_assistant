@@ -7,6 +7,7 @@ import QuestionEditor from "./react_components/form_components/edit_components/Q
 import { useQuestionStore } from "./store";
 import Grid from '@mui/material/Grid'
 import Chat from "./react_components/chat_components/Chat";
+import { AddQuestionComponent } from "./react_components/form_components/AddQuestionComponent";
 
 export default function Home() {
 
@@ -46,12 +47,16 @@ export default function Home() {
                     />
                 }
                 {questionStore.editQuestion === null &&
-                    questionStore.questions.map((question, index) => <QuestionComponent
-                        key={`questionList_${index}`}
-                        question={question}
-                        isTopLevelQuestion={true}
-                        questionChildProps={null}
-                    />)
+                    <Stack>
+                        {questionStore.questions.map((question, index) => <QuestionComponent
+                            key={`questionList_${index}`}
+                            question={question}
+                            isTopLevelQuestion={true}
+                            questionChildProps={null}
+                        />)
+                        }
+                        <AddQuestionComponent />
+                    </Stack>
                 }
             </Stack>
         </Grid>

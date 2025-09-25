@@ -161,7 +161,7 @@ export default function QuestionEditor(props: QuestionEditorProps) {
                 }
             />
             <Button
-                onClick={() => questionState.saveAndDismiss(question)}
+                onClick={() => questionState.saveAndDismiss(questionState.conversation!, question)}
                 startIcon={<CheckIcon />}
                 variant="contained"
             >

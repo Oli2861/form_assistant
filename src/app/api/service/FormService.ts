@@ -26,8 +26,6 @@ export default class FormService {
     public async getForm(conversationId: number): Promise<Form | null> {
         console.log(`FormService.getForm: Reading a form for conversation with id=${conversationId}`)
         const read = await this.formRepository.get(conversationId)
-        if (read.questions.length === 0)
-            return await this.createForm(conversationId, new Form(defaultQuestions))
         return read
     }
 
@@ -38,6 +36,12 @@ export default class FormService {
 
     public async createForm(conversationId: number, form: Form): Promise<Form> {
         return this.formRepository.create(conversationId, form)
+    }
+    public async addQuestionToForm(conversationId: number, question: Question): Promise<Form> {
+        throw new Error("Not implemented")
+    }
+    public async updateQuestionOfForm(conversationId: number, question: Question): Promise<Form> {
+        return await this.formRepository.updateQuestion(conversationId, question)
     }
 
     public async handleProposalUpdate(conversationId: number, question: Question, isAccepted: boolean): Promise<Form> {
