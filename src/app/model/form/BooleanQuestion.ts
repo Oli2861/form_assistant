@@ -10,6 +10,10 @@ export default class BooleanQuestion extends Question {
         isGenerated: z.boolean().default(false),
         serializationInfo: z.string().default("BooleanQuestion"),
     })
+    public static schemaForGeneration = z.object({
+        text: z.string(),
+        state: z.boolean(),
+    })
     constructor(
         public id: string | null,
         public text: string,
@@ -44,6 +48,11 @@ export default class BooleanQuestion extends Question {
     static validate(obj: any): BooleanQuestion {
         const parsed = BooleanQuestion.schema.parse(obj)
         return new BooleanQuestion(parsed.id, parsed.text, parsed.state, parsed.proposedState, parsed.isGenerated, parsed.serializationInfo)
+    }
+
+    static validateFromGeneration(obj: any): BooleanQuestion {
+        const parsed = BooleanQuestion.schemaForGeneration.parse(obj)
+        return new BooleanQuestion(null, parsed.text, parsed.state, null, true)
     }
 }
 

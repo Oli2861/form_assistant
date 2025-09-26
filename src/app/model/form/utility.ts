@@ -14,16 +14,38 @@ const componentMap = new Map<string, QuestionWithValidationFunction>([
     ["FreeTextQuestion", FreeTextQuestion],
 ])
 
-export function validateQuestion(obj: any) {
+function getQuestionTypeFromObj(obj: any): QuestionWithValidationFunction {
+    const state = obj.state
+    if (typeof state === "boolean")
+        return BooleanQuestion
+    else if (typeof state === "string" && obj.options !== undefined)
+        return ChooserQuestion
+    else if (typeof state === "string")
+        return FreeTextQuestion
+    else if (typeof state === "object")
+        return MultipleChoiceQuestion
+    else
+        throw Error(`Unable to resolve question type: ${JSON.stringify(obj)}`)
+}
+function getQuestionType(obj: any): QuestionWithValidationFunction {
     const serializationInfo = obj.serializationInfo
     if (typeof serializationInfo === 'string') {
         const typeRead = componentMap.get(serializationInfo)
         if (typeRead === undefined)
             throw Error(`Unknown type: ${typeRead} ${JSON.stringify(obj)}`)
-        return typeRead.validate(obj)
+        return typeRead
     } else {
         throw Error(`No type info found: ${JSON.stringify(obj)}`)
     }
+}
+
+export function validateQuestion(obj: any) {
+    const typeRead = getQuestionType(obj)
+    return typeRead.validate(obj)
+}
+export function validateQuestionForGenerated(obj: any) {
+    const typeRead = getQuestionTypeFromObj(obj)
+    return typeRead.validateFromGeneration(obj)
 }
 
 export function resolveQuestionType(question: Question) {

@@ -10,6 +10,10 @@ export default class FreeTextQuestion extends Question {
         isGenerated: z.boolean().default(false),
         serializationInfo: z.string().default("FreeTextQuestion")
     })
+    public static schemaForGeneration = z.object({
+        text: z.string(),
+        state: z.string(),
+    })
 
     constructor(
         public id: string | null,
@@ -32,6 +36,16 @@ export default class FreeTextQuestion extends Question {
     public static validate(obj: any): FreeTextQuestion {
         const parsed = FreeTextQuestion.schema.parse(obj)
         return new FreeTextQuestion(parsed.id, parsed.text, parsed.state, null, parsed.isGenerated, parsed.serializationInfo)
+    }
+    static validateFromGeneration(obj: any): FreeTextQuestion {
+        const parsed = FreeTextQuestion.schemaForGeneration.parse(obj)
+        return new FreeTextQuestion(
+            null,
+            parsed.text,
+            parsed.state,
+            null,
+            true
+        )
     }
 
     getUpdatedCopy(newState: string): FreeTextQuestion {

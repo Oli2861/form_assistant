@@ -35,6 +35,7 @@ export default function Home() {
             <Stack
                 style={{
                     height: "98vh",
+                    overflow: "auto"
                 }}
             >
                 {

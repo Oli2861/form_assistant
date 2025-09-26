@@ -20,7 +20,7 @@ export default function ChooserQuestionComponent(props: QuestionProps) {
                     const newState = e.target.value as string
                     const newQuestion = question.getUpdatedCopy(newState)
                     if (questionChildProps === null)
-                        questionStore.update(newQuestion)
+                        questionStore.updateQuestion(newQuestion)
                     else
                         questionChildProps.handleStateChange(newQuestion)
                 }}

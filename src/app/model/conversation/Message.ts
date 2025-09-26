@@ -4,7 +4,7 @@ import { z } from "zod";
 export class Message {
     public static schema = z.object({
         id: z.number().nullable(),
-        role: z.enum(ChatRole),
+        role: z.nativeEnum(ChatRole),
         content: z.string(),
     })
 

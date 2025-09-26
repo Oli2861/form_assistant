@@ -17,7 +17,7 @@ export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
         handleStateChange: (childQuestion: Question) => {
             const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(childQuestion)
             if (questionChildProps === null)
-                questionStore.update(questionUpdated)
+                questionStore.updateQuestion(questionUpdated)
             else
                 questionChildProps.handleStateChange(questionUpdated)
         },

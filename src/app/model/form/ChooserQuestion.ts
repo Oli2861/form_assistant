@@ -11,6 +11,11 @@ export default class ChooserQuestion extends Question {
         isGenerated: z.boolean().default(false),
         serializationInfo: z.string().default("ChooserQuestion")
     })
+    public static schemaForGeneration = z.object({
+        text: z.string(),
+        state: z.string(),
+        options: z.array(z.string()),
+    })
     constructor(
         public id: string | null,
         public text: string,
@@ -34,6 +39,11 @@ export default class ChooserQuestion extends Question {
     static validate(obj: any): ChooserQuestion {
         const parsed = ChooserQuestion.schema.parse(obj)
         return new ChooserQuestion(parsed.id, parsed.text, parsed.state, parsed.options, parsed.proposedState, parsed.isGenerated, parsed.serializationInfo)
+    }
+
+    static validateFromGeneration(obj: any): ChooserQuestion {
+        const parsed = ChooserQuestion.schemaForGeneration.parse(obj)
+        return new ChooserQuestion(null, parsed.text, parsed.state, parsed.options, null, true)
     }
 
     getUpdatedCopy(newState: string): ChooserQuestion {

@@ -13,7 +13,8 @@ export interface QuestionState {
     loadForm: (conversation: Conversation) => void
     questions: Array<Question>
     remove: (toBeRemoved: Question) => void
-    update: (updatedQuestion: Question) => void
+    updateQuestion: (updatedQuestion: Question) => void
+    propagateQuestionUpdate: (conversation: Conversation, updatedQuestion: Question) => void
     addQuestion: (question: Question) => void
     proposedStateResponse: (conversation: Conversation, question: Question, accept: boolean) => void
 

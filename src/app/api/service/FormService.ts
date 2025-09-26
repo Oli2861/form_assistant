@@ -44,7 +44,7 @@ export default class FormService {
 
     public async updateQuestionOfForm(conversationId: number, question: Question): Promise<Form> {
         const res = await this.formRepository.updateQuestion(conversationId, question)
-        console.log(`Updated question ${JSON.stringify(question)}. New form:${JSON.stringify(res)}`)
+        // console.log(`Updated question ${JSON.stringify(question)}. New form:${JSON.stringify(res)}`)
         return res
     }
 

@@ -1,5 +1,4 @@
 import OpenAI from 'openai'
-import { z } from 'zod';
 import { AzureOpenAI } from "openai/azure.js"
 import { EasyInputMessage, ResponseFunctionToolCall, ResponseOutputItem, ResponseOutputRefusal, ResponseOutputText } from "openai/resources/responses/responses.mjs";
 import { ResponseInputItem, Tool } from "openai/resources/responses/responses.js";
@@ -155,7 +154,7 @@ export class Agent {
 
             const systemMessage: EasyInputMessage = {
                 role: "developer",
-                content: `Current form: ${JSON.stringify(form)}`
+                content: `Current form: ${JSON.stringify(form)}\n Task: Help the user in filling out a high-quality form!`
             }
             history.push(systemMessage)
 
@@ -206,5 +205,35 @@ export class Agent {
     ): Promise<[Array<Message>, Form]> {
         const history: Array<any> = messages.map((msg: Message) => msg.forTextGeneration())
         return this.agentLoop(history, messages, conversationId);
+    }
+
+    async generateForm(
+        messages: Array<Message>,
+        conversationId: number
+    ): Promise<Form> {
+        const history: Array<any> = messages.map((msg: Message) => msg.forTextGeneration())
+        const input = [
+            ...history,
+            {
+                role: "developer",
+                content: "Generate a form, which helps the user to edit valuable information together with you. Make sure to include questions into the form that match what the user described to you."
+            }
+        ]
+        console.log("Prompt to generate form: " + JSON.stringify(input, null, 4))
+        const response = await this.client.responses.parse({
+            model: this.modelName,
+            input: input,
+            text: {
+                format: zodTextFormat(Form.schemaForGeneration, "formSchema")
+            }
+        })
+        const parsed = response.output_parsed
+        if (parsed === null || parsed.questions === undefined) {
+            console.error("Agent: Invalid response from AI for form generation:", response);
+            throw new Error("Agent: Invalid response from AI for form generation");
+        }
+        const form = Form.validateFromGeneration(parsed)
+        console.log("Generated form: " + JSON.stringify(form, null, 4))
+        return this.formService.createForm(conversationId, form)
     }
 }

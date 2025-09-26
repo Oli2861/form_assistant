@@ -25,7 +25,7 @@ export default function FreeTextQuestionComponent(props: QuestionProps) {
                         const newState = e.target.value
                         const newQuestion = question.getUpdatedCopy(newState)
                         if (questionChildProps === null)
-                            questionStore.update(newQuestion)
+                            questionStore.updateQuestion(newQuestion)
                         else
                             questionChildProps.handleStateChange(newQuestion)
                     }}

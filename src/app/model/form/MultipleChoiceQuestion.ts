@@ -11,6 +11,10 @@ export default class MultipleChoiceQuestion extends Question {
         isGenerated: z.boolean().default(false),
         serializationInfo: z.string().default("MultipleChoiceQuestion")
     })
+    public static schemaForGeneration = z.object({
+        text: z.string(),
+        state: z.array(BooleanQuestion.schemaForGeneration),
+    })
 
     constructor(
         public id: string | null,
@@ -32,6 +36,17 @@ export default class MultipleChoiceQuestion extends Question {
             parsed.serializationInfo
         )
     }
+
+    static validateFromGeneration(obj: any): MultipleChoiceQuestion {
+        const parsed = MultipleChoiceQuestion.schemaForGeneration.parse(obj)
+        return new MultipleChoiceQuestion(
+            null,
+            parsed.text,
+            parsed.state.map((c) => BooleanQuestion.validateFromGeneration(c)),
+            true
+        )
+    }
+
     handleProposal(): void {
         throw Error("Cant accept proposal on MultipleChoiceQuestion-Level, only its sub-questions can hhave proposals")
     }
