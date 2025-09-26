@@ -37,15 +37,23 @@ export default class FormService {
     public async createForm(conversationId: number, form: Form): Promise<Form> {
         return this.formRepository.create(conversationId, form)
     }
+
     public async addQuestionToForm(conversationId: number, question: Question): Promise<Form> {
         throw new Error("Not implemented")
     }
+
     public async updateQuestionOfForm(conversationId: number, question: Question): Promise<Form> {
-        return await this.formRepository.updateQuestion(conversationId, question)
+        const res = await this.formRepository.updateQuestion(conversationId, question)
+        console.log(`Updated question ${JSON.stringify(question)}. New form:${JSON.stringify(res)}`)
+        return res
     }
 
     public async handleProposalUpdate(conversationId: number, question: Question, isAccepted: boolean): Promise<Form> {
-        const response = await this.formRepository.handleProposalUpdate(conversationId, question, isAccepted)
+        if (question.id === null)
+            throw Error("Unable to handle proposal updates for questions without ids")
+
+        question.handleProposal(isAccepted)
+        const response = await this.formRepository.updateQuestion(conversationId, question)
         const msgText = isAccepted
             ? `The user accepted the assistants proposal '${question.proposedState}' of the question ${JSON.stringify(question)}`
             : `The user declined the assistants proposed state '${question.proposedState}' for the question ${JSON.stringify(question)}.`

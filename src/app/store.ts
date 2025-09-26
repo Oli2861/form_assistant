@@ -81,8 +81,8 @@ export const useQuestionStore = create<QuestionState>((set) => {
     const saveAndDismiss = async (conversation: Conversation, updatedCopy: Question) => {
         if (conversation.id === null)
             throw Error("No conversation id present")
-        editQuestionSlice.updateEditQuestion(null)
         const newForm = await updateQuestionOfForm(conversation.id, updatedCopy)
+        editQuestionSlice.updateEditQuestion(null)
         questionListSlice.updateList(newForm.questions)
     }
 
