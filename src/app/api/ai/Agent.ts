@@ -102,7 +102,7 @@ export class Agent {
         this.tools.map((tool: MyTools) => tool.schema).forEach((toolSchema: Tool) => this.toolSchemas.push(toolSchema))
     }
 
-    handleToolCall(toolCall: ResponseFunctionToolCall, form: Form): [ResponseInputItem.FunctionCallOutput, string, boolean] {
+    handleToolCall(toolCall: ResponseFunctionToolCall, form: Form): [ResponseInputItem.FunctionCallOutput, string, boolean, Form] {
         let isFormUpdate = false
         const toolName = toolCall.name
         const tool = this.tools.find(t => t.name === toolName);
@@ -120,12 +120,25 @@ export class Agent {
 
             if (this.formModifyingToolNames.indexOf(tool.name) > -1) {
                 args.form = form
-                isFormUpdate = true
             }
 
             console.debug(`Executing tool ${toolName} with arguments:`, args);
             const result = tool.funtionReference(...Object.values(args));
-            const resultString = JSON.stringify(result, null, 4);
+            const resultIsFormObject = result && typeof result === "object" && "questions" in result
+
+            let newForm: Form
+            let resultString: string
+            if (resultIsFormObject) {
+                // Form update made through tool & tool retuned updated form
+                result as Form
+                newForm = result
+                resultString = `Successfully executed ${toolName}. Updated form: ${JSON.stringify(newForm)}`
+                isFormUpdate = true
+            } else {
+                // No form update made through tool
+                newForm = form
+                resultString = JSON.stringify(result, null, 4);
+            }
 
             const responseMsg: ResponseInputItem.FunctionCallOutput = {
                 call_id: toolCall.call_id,
@@ -134,7 +147,7 @@ export class Agent {
                 id: null,
                 status: "completed",
             };
-            return [responseMsg, resultString, isFormUpdate];
+            return [responseMsg, resultString, isFormUpdate, form];
         } catch (error) {
             console.error(`Error executing tool ${toolName}:`, error);
             throw new AgentError(`Error executing tool ${toolName}`);
@@ -182,14 +195,17 @@ export class Agent {
 
             } else if (output.type === "function_call") {
 
-                const [responseMsg, resultString, isFormUpdate] = this.handleToolCall(output, form)
+                const [responseMsg, resultString, isFormUpdate, updatedForm] = this.handleToolCall(output, form)
                 console.log("Tool call result:", resultString)
+                console.log("Is form update:", isFormUpdate)
 
-                if (isFormUpdate)
-                    form = await this.formService.updateForm(conversationId, form)
+                if (isFormUpdate) {
+                    form = await this.formService.updateForm(conversationId, updatedForm)
+                    console.log("Updated form state due to isFormUpdate", JSON.stringify(form, null, 4))
+                }
 
-                history.push(output)
-                history.push(responseMsg)
+                history.push(output) // Function call
+                history.push(responseMsg) // Function call result
                 continue
             } else {
                 console.error("Unexpected response type:", output.type);

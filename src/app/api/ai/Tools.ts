@@ -35,10 +35,10 @@ export class MyTools implements FunctionTool {
 }
 
 function fieldIdenitification(id: string, form: Form) {
-    const fields = form.questions.filter((q) => q.id === id)
-    if (fields.length != 1)
+    const field = form.questions.find((q) => q.id === id)
+    if (field === undefined)
         return `The id ${id} does not uniquely idenitfy a question of the form. Options are: ${form.questions.map((q) => q.id)}`
-    return fields[0]
+    return field
 }
 
 function proposeStateForBooleanQuestion(id: string, newProposedState: boolean, form: Form) {
@@ -48,7 +48,7 @@ function proposeStateForBooleanQuestion(id: string, newProposedState: boolean, f
     if (!(field instanceof BooleanQuestion))
         return `proposeStateForBooleanQuestion cannot be used for questions that are non-boolean. field instanceof BooleanQuestion: ${field instanceof BooleanQuestion}`
     field.proposedState = newProposedState
-    return `Successfully updated the proposed state to '${newProposedState}' for the question ${JSON.stringify(field)}`
+    return form
 }
 export const proposeStateForBooleanQuestionTool: MyTools = new MyTools(
     "proposeStateForBooleanQuestion",
@@ -71,12 +71,11 @@ function proposeStateForMultipleChoiceQuestion(id: string, idOfOption: string, n
         return field
     if (!(field instanceof MultipleChoiceQuestion))
         return `proposeStateForMultipleChoiceQuestion cannot be used for questions that are not multiple choice questions. field instanceof MultipleChoiceQuestion: ${field instanceof MultipleChoiceQuestion}`
-    const subQuestions = field.state.filter((q) => q.id === idOfOption)
-    if (subQuestions.length != 1)
+    const subQuestions = field.state.find((q) => q.id === idOfOption)
+    if (subQuestions === undefined)
         return `The idOfOption ${idOfOption} does not uniquely idenitfy a option of the MultipleChoiceQuestion with id ${id}. Options are: ${field.state.map((q) => q.id)}`
-    const relevantChoice = subQuestions[0]
-    relevantChoice.proposedState = newProposedState
-    return `Successfully updated the proposed state to '${newProposedState}' for the question ${JSON.stringify(field)}`
+    subQuestions.proposedState = newProposedState
+    return form
 }
 export const proposeStateForMultipleChoiceQuestionTool: MyTools = new MyTools(
     "proposeStateForMultipleChoiceQuestion",
@@ -104,7 +103,7 @@ function proposeStateForChooserQuestion(id: string, newProposedState: string, fo
     if (!(field instanceof ChooserQuestion))
         return `proposeStateForChooserQuestion cannot be used for questions that are not chooser questions. field instanceof ChooserQuestion: ${field instanceof ChooserQuestion}`
     field.proposedState = newProposedState
-    return `Successfully updated the proposed state to '${newProposedState}' for the question ${JSON.stringify(field)}`
+    return form
 }
 export const proposeStateForChooserQuestionTool: MyTools = new MyTools(
     "proposeStateForChooserQuestion",
@@ -128,7 +127,7 @@ function proposeStateForFreetextQuestion(id: string, newProposedState: string, f
     if (!(field instanceof FreeTextQuestion))
         return `proposeStateForFreetextQuestion cannot be used for questions that are not free text questions. field instanceof FreeTextQuestion: ${field instanceof FreeTextQuestion}`
     field.proposedState = newProposedState
-    return `Successfully updated the proposed state to '${newProposedState}' for the question ${JSON.stringify(field)}`
+    return form
 }
 export const proposeStateForFreetextQuestionTool: MyTools = new MyTools(
     "proposeStateForFreetextQuestion",

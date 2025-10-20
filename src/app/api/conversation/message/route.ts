@@ -3,6 +3,7 @@ import ConversationService from "../../service/ConversationService"
 import { getConversationId } from "../route"
 import FormService from "../../service/FormService"
 import { Agent } from "../../ai/Agent"
+import AddMessageRequest from "@/app/model/AddMessageRequest"
 
 export async function GET(request: Request) {
     const conversationIdOrResponse = getConversationId(request)
@@ -40,22 +41,13 @@ export async function POST(request: Request) {
     if (conversationIdOrResponse instanceof Response)
         return conversationIdOrResponse
     const body = await request.json()
-    const parseRes = Message.schema.safeParse(body)
-    if (parseRes.error) {
-        console.error(parseRes.error.message)
-        return new Response(
-            ("Error: " + parseRes.error.message),
-            {
-                status: 400,
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            }
-        )
-    }
-    const validatedData = Message.validate(parseRes.data)
+    const requestPayload = AddMessageRequest.validate(body)
     const service = new ConversationService(new Agent(new FormService()))
-    const response = await service.addMessageAndGetResponse(conversationIdOrResponse, validatedData)
+    const response = await service.addMessageAndGetResponse(
+        conversationIdOrResponse,
+        requestPayload.message,
+        requestPayload.form
+    )
     console.log(JSON.stringify(response, null, 4))
     return new Response(
         JSON.stringify(

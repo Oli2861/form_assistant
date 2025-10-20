@@ -110,7 +110,7 @@ export function ChatInputDisplay(
             console.log("No conversation present")
             return
         }
-        store.addUserMessage(store.conversation, newMsg)
+        store.addUserMessage(store.conversation, newMsg, store.questions)
         setText("")
     }
     const onInputChange = (event: any) => {

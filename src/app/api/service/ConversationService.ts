@@ -4,15 +4,22 @@ import { ResponseModel } from "@/app/model/Response";
 import { Agent } from "../ai/Agent";
 import { ConversationRepository } from "../repository/ConversationRepository";
 import { MessageRepository } from "../repository/MessageRepository";
+import Form from "@/app/model/form/Form";
 import FormService from "./FormService";
 
 export default class ConversationService {
 
-    constructor(
-        private readonly agent: Agent = new Agent(new FormService()),
-        private readonly conversationRepository: ConversationRepository = new ConversationRepository(),
-        private readonly messageRepository: MessageRepository = new MessageRepository()
-    ) { }
+    private readonly formService: FormService
+    private readonly agent: Agent
+    private readonly conversationRepository: ConversationRepository
+    private readonly messageRepository: MessageRepository
+
+    constructor() {
+        this.formService = new FormService()
+        this.agent = new Agent(this.formService)
+        this.conversationRepository = new ConversationRepository()
+        this.messageRepository = new MessageRepository()
+    }
 
 
     public async createConversation(): Promise<Conversation> {
@@ -30,7 +37,9 @@ export default class ConversationService {
     public async addMessage(id: number, message: Message): Promise<number> {
         return await this.messageRepository.add(id, message)
     }
-    public async addMessageAndGetResponse(id: number, message: Message): Promise<ResponseModel> {
+    public async addMessageAndGetResponse(id: number, message: Message, form: Form): Promise<ResponseModel> {
+        form = await this.formService.updateForm(id, form)
+        console.log("ConversationService.addMessageAndGetResponse: Updated form using form service.")
         const conv = await this.getById(id)
 
         if (conv === null)
@@ -40,7 +49,7 @@ export default class ConversationService {
         if (messages === null)
             throw Error("No messages found")
 
-        if (message.content.startsWith("!createForm")) {
+        if (message.content.trimStart().startsWith("!createForm")) {
             const form = await this.agent.generateForm(messages, id)
             return new ResponseModel(conv, [], form)
         } else {

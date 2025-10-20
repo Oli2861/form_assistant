@@ -1,13 +1,15 @@
+import AddMessageRequest from "../model/AddMessageRequest";
 import { Message } from "../model/conversation/Message"
+import Form from "../model/form/Form";
 import { ResponseModel } from "../model/Response";
 import Conversation from "./../model/conversation/Conversation"
 import { z } from "zod";
 
-export async function postMessage(conversationId: number, message: Message): Promise<ResponseModel> {
+export async function postMessage(conversationId: number, message: Message, form: Form): Promise<ResponseModel> {
     const response = await fetch(
         `http://localhost:3000/api/conversation/message?conversationId=${conversationId}`,
         {
-            body: JSON.stringify(message),
+            body: JSON.stringify(new AddMessageRequest(conversationId, form, message)),
             method: "POST",
             "headers": {
                 "Accept": "application/json",

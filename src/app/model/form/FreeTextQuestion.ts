@@ -35,7 +35,7 @@ export default class FreeTextQuestion extends Question {
 
     public static validate(obj: any): FreeTextQuestion {
         const parsed = FreeTextQuestion.schema.parse(obj)
-        return new FreeTextQuestion(parsed.id, parsed.text, parsed.state, null, parsed.isGenerated, parsed.serializationInfo)
+        return new FreeTextQuestion(parsed.id, parsed.text, parsed.state, parsed.proposedState, parsed.isGenerated, parsed.serializationInfo)
     }
     static validateFromGeneration(obj: any): FreeTextQuestion {
         const parsed = FreeTextQuestion.schemaForGeneration.parse(obj)

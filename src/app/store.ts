@@ -8,6 +8,7 @@ import { createConversationSlice } from './store/ConversationSlice'
 import Conversation from './model/conversation/Conversation'
 import { Message } from './model/conversation/Message'
 import { ResponseModel } from './model/Response'
+import Form from './model/form/Form'
 
 export interface QuestionState {
     loadForm: (conversation: Conversation) => void
@@ -28,7 +29,7 @@ export interface QuestionState {
 
     messageArr: Array<Message>
     addMessage: (message: Message) => void
-    addUserMessage: (conversation: Conversation, message: Message) => void
+    addUserMessage: (conversation: Conversation, message: Message, question: Array<Question>) => void
     updateMessages: (messages: Array<Message>) => void
     addNewMessages: (messages: Array<Message>) => void
 }
@@ -60,11 +61,11 @@ export const useQuestionStore = create<QuestionState>((set) => {
     }
 
 
-    const addUserMessage = async (conversation: Conversation, message: Message) => {
+    const addUserMessage = async (conversation: Conversation, message: Message, questions: Array<Question>) => {
         if (conversation.id === null)
             throw Error("No conversation id present")
         conversationSlice.addMessage(message)
-        const response: ResponseModel = await postMessage(conversation.id, message)
+        const response: ResponseModel = await postMessage(conversation.id, message, new Form(questions))
 
         conversationSlice.addNewMessages(response.messages)
         conversationSlice.updateConversation(response.conversation)

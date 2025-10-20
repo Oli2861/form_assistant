@@ -30,8 +30,10 @@ export default class FormService {
     }
 
     public async updateForm(conversationId: number, form: Form): Promise<Form> {
-        console.log(`FormService.getForm: Reading a form for conversation with id=${conversationId}`)
-        return this.formRepository.update(conversationId, form)
+        console.log(`FormService.updateForm: Updating form for conversation: ${conversationId} - ${JSON.stringify(form, null, 4)}`)
+        const update = await this.formRepository.update(conversationId, form)
+        console.log(`FormService.updateForm: Updated form: ${JSON.stringify(update, null, 4)}`)
+        return update
     }
 
     public async createForm(conversationId: number, form: Form): Promise<Form> {
