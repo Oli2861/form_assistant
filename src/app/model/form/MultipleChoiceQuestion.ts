@@ -7,6 +7,7 @@ export default class MultipleChoiceQuestion extends Question {
     public static schema = z.object({
         id: z.string().nullable(),
         text: z.string(),
+        position: z.number(),
         state: z.array(BooleanQuestion.schema),
         isGenerated: z.boolean().default(false),
         serializationInfo: z.string().default("MultipleChoiceQuestion")
@@ -19,11 +20,12 @@ export default class MultipleChoiceQuestion extends Question {
     constructor(
         public id: string | null,
         public text: string,
+        public position: number,
         public state: Array<BooleanQuestion> = [],
         public isGenerated: boolean = false,
         public serializationInfo: string = "MultipleChoiceQuestion"
     ) {
-        super(id, text, state, isGenerated, serializationInfo)
+        super(id, text, state, isGenerated, serializationInfo, position)
     }
 
     public static validate(obj: any): MultipleChoiceQuestion {
@@ -31,18 +33,20 @@ export default class MultipleChoiceQuestion extends Question {
         return new MultipleChoiceQuestion(
             parsed.id,
             parsed.text,
+            parsed.position,
             parsed.state.map((c) => BooleanQuestion.validate(c)),
             parsed.isGenerated,
             parsed.serializationInfo
         )
     }
 
-    static validateFromGeneration(obj: any): MultipleChoiceQuestion {
+    static validateFromGeneration(obj: any, position: number): MultipleChoiceQuestion {
         const parsed = MultipleChoiceQuestion.schemaForGeneration.parse(obj)
         return new MultipleChoiceQuestion(
             null,
             parsed.text,
-            parsed.state.map((c) => BooleanQuestion.validateFromGeneration(c)),
+            position,
+            parsed.state.map((c, idx) => BooleanQuestion.validateFromGeneration(c, idx)),
             true
         )
     }
@@ -53,24 +57,24 @@ export default class MultipleChoiceQuestion extends Question {
 
     getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {
         const newStateArr = this.state.map((question) => question.id === newState.id ? newState : question)
-        return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
+        return new MultipleChoiceQuestion(this.id, this.text, this.position, newStateArr, this.isGenerated)
     }
 
     getUpdatedCopyChildRemoval(toRemove: BooleanQuestion): MultipleChoiceQuestion {
         const newStateArr = this.state.filter((question) => question.id !== toRemove.id)
-        return new MultipleChoiceQuestion(this.id, this.text, newStateArr, this.isGenerated)
+        return new MultipleChoiceQuestion(this.id, this.text, this.position, newStateArr, this.isGenerated)
     }
     getUpdatedCopyChildAdd(): MultipleChoiceQuestion {
-        const newChild = new BooleanQuestion(null, "")
-        return new MultipleChoiceQuestion(this.id, this.text, [...this.state, newChild], this.isGenerated)
+        const newChild = new BooleanQuestion(null, "", this.state.length + 1)
+        return new MultipleChoiceQuestion(this.id, this.text, this.position, [...this.state, newChild], this.isGenerated)
     }
 
     getUpdatedCopyTextChange(text: string): Question {
-        return new MultipleChoiceQuestion(this.id, text, this.state, this.isGenerated)
+        return new MultipleChoiceQuestion(this.id, text, this.position, this.state, this.isGenerated)
     }
 
     static fromQuestion(other: Question): Question {
-        return new MultipleChoiceQuestion(other.id, other.text, [], other.isGenerated)
+        return new MultipleChoiceQuestion(other.id, other.text, other.position, [], other.isGenerated)
     }
 
 }

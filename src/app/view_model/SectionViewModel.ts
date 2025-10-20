@@ -11,10 +11,10 @@ export default class SectionViewModel {
 
     constructor() {
         const [questionState, setQuestionsState] = react.useState([
-            new BooleanQuestion("2", "Is the sky grey?", false),
-            new ChooserQuestion("1", "Is the sky blue?", "A", ["A", "B", "C"]),
-            new MultipleChoiceQuestion("3", "Is the sky black?", [new BooleanQuestion("3.1", "Frage 1", false), new BooleanQuestion("3.2", "Frage 2", true), new BooleanQuestion("3.3", "Lorem impsum ......................", false)]),
-            new FreeTextQuestion("4", "Is the sky purple?", "")
+            new BooleanQuestion("2", "Is the sky grey?", 1, false),
+            new ChooserQuestion("1", "Is the sky blue?", 2, "A", ["A", "B", "C"]),
+            new MultipleChoiceQuestion("3", "Is the sky black?", 3, [new BooleanQuestion("3.1", "Frage 1", 1, false), new BooleanQuestion("3.2", "Frage 2", 2, true), new BooleanQuestion("3.3", "Lorem impsum ......................", 3, false)]),
+            new FreeTextQuestion("4", "Is the sky purple?", 4, "")
         ])
         this.questions = questionState
         this.setQuestions = setQuestionsState.bind(this)
@@ -37,10 +37,10 @@ export default class SectionViewModel {
 
 export function useSectionViewModel() {
     const [questionState, setQuestionsState] = react.useState([
-        new BooleanQuestion("2", "Is the sky grey?", false),
-        new ChooserQuestion("1", "Is the sky blue?", "A", ["A", "B", "C"]),
-        new MultipleChoiceQuestion("3", "Is the sky black?", [new BooleanQuestion("3.1", "Frage 1", false), new BooleanQuestion("3.2", "Frage 2", true), new BooleanQuestion("3.3", "Lorem impsum ......................", false)]),
-        new FreeTextQuestion("4", "Is the sky purple?", "")
+        new BooleanQuestion("2", "Is the sky grey?", 1, false),
+        new ChooserQuestion("1", "Is the sky blue?", 2, "A", ["A", "B", "C"]),
+        new MultipleChoiceQuestion("3", "Is the sky black?", 3, [new BooleanQuestion("3.1", "Frage 1", 1, false), new BooleanQuestion("3.2", "Frage 2", 2, true), new BooleanQuestion("3.3", "Lorem impsum ......................", 3, false)]),
+        new FreeTextQuestion("4", "Is the sky purple?", 3, "")
     ])
 
     const removeQuestion = (dismissedQuestion: Question) => {

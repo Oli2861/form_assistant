@@ -9,7 +9,7 @@ export function AddQuestionComponent() {
     return (
         <Stack>
             <IconButton
-                onClick={() => questionStore.addQuestion(new FreeTextQuestion(null, "new Question", "", null, false))}
+                onClick={() => questionStore.addQuestion(new FreeTextQuestion(null, "new Question", questionStore.questions.length, "", null, false))}
                 sx={{ color: "primary.main" }}
             >
                 <AddIcon />

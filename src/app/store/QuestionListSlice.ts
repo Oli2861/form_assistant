@@ -7,7 +7,7 @@ import { QuestionState } from '../store'
 export const createQuestionListSlice = (set: any) => {
     const updateList = (newArr: Array<Question>) => set(
         (state: QuestionState) => ({
-            questions: newArr
+            questions: newArr.sort((a, b) => a.position - b.position)
         })
     )
     const updateQuestion = (updatedQuestion: Question) => set(
@@ -16,6 +16,7 @@ export const createQuestionListSlice = (set: any) => {
                 questions: state
                     .questions
                     .map((question => question.id === updatedQuestion.id ? updatedQuestion : question))
+                    .sort((a, b) => a.position - b.position)
             }
         }
     )

@@ -34,7 +34,7 @@ export default class Form {
         const parsed = this.schemaForGeneration.parse(obj)
         return new Form(
             parsed.questions.map(
-                (q) => validateQuestionForGenerated(q)
+                (q, idx) => validateQuestionForGenerated(q, idx)
             )
         )
     }

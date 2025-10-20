@@ -6,6 +6,7 @@ export default abstract class Question {
         public state: any,
         public isGenerated: boolean,
         public serializationInfo: string,
+        public position: number,
         public proposedState: any | null = null,
     ) { }
 

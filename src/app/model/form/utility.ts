@@ -43,9 +43,9 @@ export function validateQuestion(obj: any) {
     const typeRead = getQuestionType(obj)
     return typeRead.validate(obj)
 }
-export function validateQuestionForGenerated(obj: any) {
+export function validateQuestionForGenerated(obj: any, position: number) {
     const typeRead = getQuestionTypeFromObj(obj)
-    return typeRead.validateFromGeneration(obj)
+    return typeRead.validateFromGeneration(obj, position)
 }
 
 export function resolveQuestionType(question: Question) {

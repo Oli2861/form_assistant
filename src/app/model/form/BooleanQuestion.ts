@@ -5,6 +5,7 @@ export default class BooleanQuestion extends Question {
     public static schema = z.object({
         id: z.string().nullable(),
         text: z.string(),
+        position: z.number(),
         state: z.boolean().default(false),
         proposedState: z.boolean().nullable().default(null),
         isGenerated: z.boolean().default(false),
@@ -17,12 +18,13 @@ export default class BooleanQuestion extends Question {
     constructor(
         public id: string | null,
         public text: string,
+        public position: number,
         public state: boolean = false,
         public proposedState: boolean | null = null,
         public isGenerated: boolean = false,
-        public serializationInfo: string = "BooleanQuestion"
+        public serializationInfo: string = "BooleanQuestion",
     ) {
-        super(id, text, state, isGenerated, serializationInfo)
+        super(id, text, state, isGenerated, serializationInfo, position)
     }
 
     handleProposal(isAccepted: boolean): void {
@@ -34,25 +36,25 @@ export default class BooleanQuestion extends Question {
     }
 
     getUpdatedCopy(newState: boolean): BooleanQuestion {
-        return new BooleanQuestion(this.id, this.text, newState, this.proposedState, this.isGenerated)
+        return new BooleanQuestion(this.id, this.text, this.position, newState, this.proposedState, this.isGenerated)
     }
 
     getUpdatedCopyTextChange(text: string): BooleanQuestion {
-        return new BooleanQuestion(this.id, text, this.state, this.proposedState, this.isGenerated)
+        return new BooleanQuestion(this.id, text, this.position, this.state, this.proposedState, this.isGenerated)
     }
 
     static fromQuestion(other: Question): Question {
-        return new BooleanQuestion(other.id, other.text, false, null, other.isGenerated)
+        return new BooleanQuestion(other.id, other.text, other.position, false, null, other.isGenerated)
     }
 
     static validate(obj: any): BooleanQuestion {
         const parsed = BooleanQuestion.schema.parse(obj)
-        return new BooleanQuestion(parsed.id, parsed.text, parsed.state, parsed.proposedState, parsed.isGenerated, parsed.serializationInfo)
+        return new BooleanQuestion(parsed.id, parsed.text, parsed.position, parsed.state, parsed.proposedState, parsed.isGenerated, parsed.serializationInfo)
     }
 
-    static validateFromGeneration(obj: any): BooleanQuestion {
+    static validateFromGeneration(obj: any, position: number): BooleanQuestion {
         const parsed = BooleanQuestion.schemaForGeneration.parse(obj)
-        return new BooleanQuestion(null, parsed.text, parsed.state, null, true)
+        return new BooleanQuestion(null, parsed.text, position, parsed.state)
     }
 }
 
