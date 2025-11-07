@@ -24,7 +24,7 @@ export default function BooleanQuestionComponent(props: QuestionProps) {
                     onChange={() => {
                         const newState = question.getUpdatedCopy(!question.state)
                         if (questionChildProps == null)
-                            questionStore.update(newState)
+                            questionStore.updateQuestion(newState)
                         else
                             questionChildProps.handleStateChange(newState)
                     }

@@ -81,23 +81,37 @@ export default function QuestionEditor(props: QuestionEditorProps) {
         onQuestionUpdate(question)
         props.onQuestionUpdate(question)
     }
+    const saveAndDismiss = () => {
+        questionState.saveAndDismiss(questionState.conversation!, question)
+    }
 
     const questionType = resolveQuestionType(question).name
     const EditorComponent = editorComponentMap.get(questionType)
 
     const onChildUpdate = (child: Question | string, index?: Number) => {
+        if (index === undefined || typeof index !== 'number') {
+            console.warn("Index is undefined or not a number:", index)
+            throw Error("Index is required for updating child question")
+        }
+
         if (isMultipleChoiceQuestion(question)) {
-            onQuestionUpdateCommit(question.getUpdatedCopy(child as Question))
+            console.log(`updating multiple choice child at index ${index}:`, child)
+            onQuestionUpdateCommit(question.getUpdatedCopy(child as Question, index as number))
+            console.log("updated multiple choice question:", question)
         } else if (isChooserQuestion(question)) {
+            if (index === undefined)
+                throw Error("Index is required for updating chooser question child")
+            console.log(`updating chooser child at index ${index}:`, child)
             onQuestionUpdateCommit(question.getUpdatedCopyChildChange(child as string, index as number))
+            console.log("updated chooser question:", question)
         }
     }
 
-    const onChildRemoval = (child: Question | string, index?: Number) => {
+    const onChildRemoval = (index: number) => {
         if (isMultipleChoiceQuestion(question)) {
-            onQuestionUpdateCommit(question.getUpdatedCopyChildRemoval(child as Question))
+            onQuestionUpdateCommit(question.getUpdatedCopyChildRemoval(index))
         } else if (isChooserQuestion(question)) {
-            onQuestionUpdateCommit(question.getUpdatedCopyChildRemoval(index as number))
+            onQuestionUpdateCommit(question.getUpdatedCopyChildRemoval(index))
         }
     }
 
@@ -161,7 +175,7 @@ export default function QuestionEditor(props: QuestionEditorProps) {
                 }
             />
             <Button
-                onClick={() => questionState.saveAndDismiss(questionState.conversation!, question)}
+                onClick={saveAndDismiss}
                 startIcon={<CheckIcon />}
                 variant="contained"
             >

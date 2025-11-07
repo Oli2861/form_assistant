@@ -13,20 +13,24 @@ export default function MultipleChoiceQuestionComponent(props: QuestionProps) {
         throw TypeError()
     }
 
-    const propsForChilds: QuestionChildProps = {
-        handleStateChange: (childQuestion: Question) => {
-            const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(childQuestion)
-            if (questionChildProps === null)
-                questionStore.updateQuestion(questionUpdated)
-            else
-                questionChildProps.handleStateChange(questionUpdated)
-        },
-        onDismiss: () => { }
-    }
 
     return <Grid container spacing={2}>
         {
             question.state.map((choice: BooleanQuestion, index: number) => {
+
+                const propsForChilds: QuestionChildProps = {
+                    handleStateChange: (childQuestion: Question) => {
+                        const questionUpdated: MultipleChoiceQuestion = question.getUpdatedCopy(childQuestion, index)
+                        if (questionChildProps === null) {
+                            console.log("Top level question update for MultipleChoiceQuestion question. Updated child:", childQuestion.text)
+                            questionStore.updateQuestion(questionUpdated)
+                        } else {
+                            console.log("Parent will update child question", childQuestion.text)
+                            questionChildProps.handleStateChange(questionUpdated)
+                        }
+                    },
+                    onDismiss: () => { },
+                }
                 return (
                     <Grid key={index + choice.text}>
                         <BooleanQuestionComponent

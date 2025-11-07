@@ -55,13 +55,13 @@ export default class MultipleChoiceQuestion extends Question {
         throw Error("Cant accept proposal on MultipleChoiceQuestion-Level, only its sub-questions can hhave proposals")
     }
 
-    getUpdatedCopy(newState: BooleanQuestion): MultipleChoiceQuestion {
-        const newStateArr = this.state.map((question) => question.id === newState.id ? newState : question)
+    getUpdatedCopy(newState: BooleanQuestion, index: number): MultipleChoiceQuestion {
+        const newStateArr = this.state.map((question: BooleanQuestion, idx: number) => idx === index ? newState : question)
         return new MultipleChoiceQuestion(this.id, this.text, this.position, newStateArr, this.isGenerated)
     }
 
-    getUpdatedCopyChildRemoval(toRemove: BooleanQuestion): MultipleChoiceQuestion {
-        const newStateArr = this.state.filter((question) => question.id !== toRemove.id)
+    getUpdatedCopyChildRemoval(index: number): MultipleChoiceQuestion {
+        const newStateArr = this.state.filter((_: BooleanQuestion, idx: number) => idx !== index)
         return new MultipleChoiceQuestion(this.id, this.text, this.position, newStateArr, this.isGenerated)
     }
     getUpdatedCopyChildAdd(): MultipleChoiceQuestion {

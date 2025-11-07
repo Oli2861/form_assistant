@@ -21,7 +21,7 @@ export class FormRepository {
                 where: eq(questionTable.conversationId, conversationId)
             })
 
-        const questions = result.map((e) => {
+        const questions = result.map((e: any) => {
             const validated = validateQuestion(e.questionJson)
             validated.id = e.id
             return validated
@@ -35,7 +35,7 @@ export class FormRepository {
 
             const deleted = await this.deleteQuestionByConversationId(conversationId, tx)
             if (deleted !== form.questions.length)
-                throw Error(`Didnt delete as many questions as were known: ${deleted} vs ${form.questions.length}`)
+                console.warn(`Didnt delete as many questions as were known: ${deleted} vs ${form.questions.length}`)
 
             for (const question of form.questions)
                 await this.insertQuestion(conversationId, question, tx)

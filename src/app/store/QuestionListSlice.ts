@@ -7,7 +7,16 @@ import { QuestionState } from '../store'
 export const createQuestionListSlice = (set: any) => {
     const updateList = (newArr: Array<Question>) => set(
         (state: QuestionState) => ({
-            questions: newArr.sort((a, b) => a.position - b.position)
+            questions: newArr
+                .sort((a, b) => a.position - b.position)
+                .map((question) => {
+                    const index = state.questions.findIndex(q => q.equals(question))
+                    if (index !== -1) {
+                        question.state = state.questions[index].state
+                    }
+                    return question
+                })
+
         })
     )
     const updateQuestion = (updatedQuestion: Question) => set(
@@ -15,7 +24,16 @@ export const createQuestionListSlice = (set: any) => {
             return {
                 questions: state
                     .questions
-                    .map((question => question.id === updatedQuestion.id ? updatedQuestion : question))
+                    .map(
+                        question => {
+                            if (question.equals(updatedQuestion)) {
+                                console.log("Updating question:", JSON.stringify(question), "to", JSON.stringify(updatedQuestion))
+                                return updatedQuestion
+                            } else {
+                                return question
+                            }
+                        }
+                    )
                     .sort((a, b) => a.position - b.position)
             }
         }
@@ -28,7 +46,7 @@ export const createQuestionListSlice = (set: any) => {
             (state: QuestionState) => ({
                 questions: state
                     .questions
-                    .filter((question => question.id !== toBeRemoved.id))
+                    .filter((question => !question.equals(toBeRemoved)))
             })
         ),
         proposedStateResponse: async (conversation: Conversation, question: Question, accept: boolean) => {

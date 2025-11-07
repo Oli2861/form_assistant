@@ -15,9 +15,13 @@ export default function MultipleChoiceQuestionEditorComponent(props: QuestionEdi
         <Grid container spacing={2}>
             {
                 question.state.map((choice: BooleanQuestion, index: number) => {
+                    const onQuestionUpdate = (updatedChoice: BooleanQuestion | string) => {
+                        props.onQuestionUpdate(updatedChoice, index)
+                    }
+
                     return (
                         <Grid size={4} key={index + choice.text}>
-                            <QuestionEditor {...props} question={choice} />
+                            <QuestionEditor {...props} question={choice} onQuestionUpdate={onQuestionUpdate} />
                         </Grid>
                     )
                 })

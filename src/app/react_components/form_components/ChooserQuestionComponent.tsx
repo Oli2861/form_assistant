@@ -19,10 +19,13 @@ export default function ChooserQuestionComponent(props: QuestionProps) {
                 onChange={(e) => {
                     const newState = e.target.value as string
                     const newQuestion = question.getUpdatedCopy(newState)
-                    if (questionChildProps === null)
+                    if (questionChildProps === null) {
+                        console.log("Top level question update for chooser question. Updated child:", newQuestion.text)
                         questionStore.updateQuestion(newQuestion)
-                    else
+                    } else {
+                        console.log("Parent will update child chooser question", newQuestion.text)
                         questionChildProps.handleStateChange(newQuestion)
+                    }
                 }}
             >
                 {
