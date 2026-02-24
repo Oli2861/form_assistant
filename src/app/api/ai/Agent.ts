@@ -167,7 +167,7 @@ export class Agent {
 
             const systemMessage: EasyInputMessage = {
                 role: "developer",
-                content: `Current form: ${JSON.stringify(form)}\n Task: Help the user in filling out a high-quality form!`
+                content: `Current form: ${JSON.stringify(form)}\n Task: Help the user in filling out a high-quality form! The user sees the form along with your messages. You can use the following tools to update the form based on the conversation with the user: ${this.tools.map((t) => t.name).join(", ")}. When you are ready to update the form, call the tool with the appropriate arguments. Updates will not be directly reflected but only be proposed to the user. If you want to give feedback to the user without updating the form, just send a message without calling a tool.`
             }
             history.push(systemMessage)
 
@@ -177,41 +177,75 @@ export class Agent {
                 input: history,
                 tools: this.toolSchemas,
             })
-            const output: ResponseOutputItem = response.output[0]
-            console.debug("Agent received response:", JSON.stringify(output, null, 4))
+            const outputItems: ResponseOutputItem[] = response.output
 
-            if (output.type === "message") {
+            for (const [index, output] of outputItems.entries()) {
+                if (output.type === "reasoning") {
+                    console.log("Processing reasoning step:", JSON.stringify(output, null, 4))
+                    const content = output.content?.map((item) => item.text).join("\n") || ""
+                    const summaries = output.summary.join("\n")
+                    const isContentPresent = content.trim().length > 0
+                    const isSummaryPresent = summaries.trim().length > 0
 
-                const text: string = output
-                    .content
-                    .map((item: ResponseOutputText | ResponseOutputRefusal) => item.type === "output_text" ? item.text : `The model refused to answer: ${item.refusal}`)
-                    .join("\n")
-
-                const newMessage = new Message(null, ChatRole.ASSISTANT, text)
-                messages.push(newMessage)
-
-                return [messages, form]
+                    const text = isContentPresent || isSummaryPresent ? `Reasoning Summary: ${summaries}\nDetailed Reasoning: ${content}` : "Thinking.."
+                    messages.push(new Message(null, ChatRole.SYSTEM, `${text}`))
+                    history.push(output)
 
 
-            } else if (output.type === "function_call") {
+                    if (output.status === "incomplete") {
+                        if (response.incomplete_details?.reason === "max_output_tokens") {
+                            const continueMessage = new Message(null, ChatRole.SYSTEM, `The previous reasoning step was incomplete due to max output tokens.`)
+                            messages.push(continueMessage)
+                            // Return with error to user
+                            return [messages, form]
+                        } else {
+                            throw new AgentError(`Reasoning step incomplete for unexpected reason: ${response.incomplete_details?.reason}`);
+                        }
+                    } else if (output.status === "in_progress") {
+                        console.log("Reasoning step still in progress, continuing the loop to get more output.");
+                        continue
+                    } else if (output.status === "completed") {
+                        // Return to user
+                        return [messages, form]
+                    } else {
+                        console.warn("Unexpected reasoning status:", JSON.stringify(output, null, 4));
+                        if (index === outputItems.length - 1) {
+                            throw new AgentError(`Unexpected reasoning status: ${output.status}`);
+                        }
+                        continue
+                    }
+                } else if (output.type === "message") {
 
-                const [responseMsg, resultString, isFormUpdate, updatedForm] = this.handleToolCall(output, form)
-                console.log("Tool call result:", resultString)
-                console.log("Is form update:", isFormUpdate)
+                    const text: string = output
+                        .content
+                        .map((item: ResponseOutputText | ResponseOutputRefusal) => item.type === "output_text" ? item.text : `The model refused to answer: ${item.refusal}`)
+                        .join("\n")
 
-                if (isFormUpdate) {
-                    form = await this.formService.updateForm(conversationId, updatedForm)
-                    console.log("Updated form state due to isFormUpdate", JSON.stringify(form, null, 4))
+                    const newMessage = new Message(null, ChatRole.ASSISTANT, text)
+                    messages.push(newMessage)
+
+                    return [messages, form]
+
+
+                } else if (output.type === "function_call") {
+
+                    const [responseMsg, resultString, isFormUpdate, updatedForm] = this.handleToolCall(output, form)
+                    console.log("Tool call result:", resultString)
+                    console.log("Is form update:", isFormUpdate)
+
+                    if (isFormUpdate) {
+                        form = await this.formService.updateForm(conversationId, updatedForm)
+                        console.log("Updated form state due to isFormUpdate", JSON.stringify(form, null, 4))
+                    }
+
+                    history.push(output) // Function call
+                    history.push(responseMsg) // Function call result
+                    continue
+                } else {
+                    console.error("Unexpected response type:", output.type);
+                    throw new AgentError(`Unexpected response type: ${output.type}`);
                 }
-
-                history.push(output) // Function call
-                history.push(responseMsg) // Function call result
-                continue
-            } else {
-                console.error("Unexpected response type:", output.type);
-                throw new AgentError(`Unexpected response type: ${output.type}`);
             }
-            throw new AgentError("Unexpected response format.");
         }
     }
 
