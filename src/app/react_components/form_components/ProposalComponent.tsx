@@ -11,7 +11,7 @@ export default function ProposalComponent(
     const questionStore = useQuestionStore()
 
     return <Stack
-        direction="row"
+        direction="column"
         sx={{
             alignItems: "center"
         }}
