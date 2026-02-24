@@ -14,10 +14,10 @@ The assistant implementation follow the Human-in-the-Loop idea in the sense that
 ![proposed_state](./media/proposed_state.png)
 
 # Getting Started
-- 1. Start postgres with `docker-compose up -d`
-- 2. Run `npm install` to install dependencies
-- 3. Run `npm run db:initialize` to initialize the database
-- 4. Run `npm run dev` to start the server in development mode
+1. Start postgres with `docker-compose up -d`
+2. Run `npm install` to install dependencies
+3. Run `npm run db:initialize` to initialize the database
+4. Run `npm run dev` to start the server in development mode
 
 ## Requirements
 - Node >= 20
