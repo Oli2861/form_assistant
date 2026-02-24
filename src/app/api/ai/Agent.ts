@@ -167,7 +167,7 @@ export class Agent {
 
             const systemMessage: EasyInputMessage = {
                 role: "developer",
-                content: `Current form: ${JSON.stringify(form)}\n Task: Help the user in filling out a high-quality form! The user sees the form along with your messages. You can use the following tools to update the form based on the conversation with the user: ${this.tools.map((t) => t.name).join(", ")}. When you are ready to update the form, call the tool with the appropriate arguments. Updates will not be directly reflected but only be proposed to the user. If you want to give feedback to the user without updating the form, just send a message without calling a tool.`
+                content: `Current form: ${JSON.stringify(form)}\n Task: Help the user in filling out a high-quality form! The user sees the form (including state and proposedState) along with your messages. Therefore, you do not need to recite the form to him. You can use the following tools to update the form based on the conversation with the user: ${this.tools.map((t) => t.name).join(", ")}. When you are ready to update the form, call the tool with the appropriate arguments. Updates will not be directly reflected but only be proposed to the user. Make sure to not propose changes that would belong in other fields of the form e.g. dont put the username in the description field if there is a username field (and no good reason to do so).`
             }
             history.push(systemMessage)
 
